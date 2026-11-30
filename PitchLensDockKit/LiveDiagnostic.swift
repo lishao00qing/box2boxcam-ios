@@ -98,7 +98,7 @@ enum LiveDiagnosticFiles {
         if let copyError { throw copyError }
         guard FileManager.default.fileExists(atPath: destination.path) else {
             throw NSError(domain: "PitchLens.LiveDiagnostic", code: 1,
-                          userInfo: [NSLocalizedDescriptionKey: "Diagnostic non exportable"])
+                          userInfo: [NSLocalizedDescriptionKey: "诊断无法导出"])
         }
         return destination
     }

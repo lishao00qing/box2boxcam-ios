@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
 	<key>CFBundleDisplayName</key>
-	<string>PitchLens DockKit</string>
+	<string>PitchLens 跟拍</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -21,11 +21,11 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>Afficher la caméra et tester le pilotage DockKit de ton Osmo pour PitchLens.</string>
+	<string>显示相机画面，并通过 DockKit 控制 Osmo 云台跟拍。</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Enregistrer le son du match avec la vidéo.</string>
+	<string>录制比赛视频时同时录音。</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
-	<string>Ajouter les vidéos des matchs à ta photothèque.</string>
+	<string>把比赛视频保存到照片图库。</string>
 	<key>UIAppFonts</key>
 	<array>
 		<string>InterTight-Light.ttf</string>

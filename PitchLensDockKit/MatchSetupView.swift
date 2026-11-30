@@ -17,21 +17,21 @@ struct MatchSetupView: View {
             VStack(alignment: .leading, spacing: 0) {
                 HStack {
                     Button(action: onBack) {
-                        Text("← RETOUR").plLabel(11, tracking: 0.1).frame(minWidth: 44, minHeight: 44, alignment: .leading)
+                        Text("← 返回").plLabel(11, tracking: 0.1).frame(minWidth: 44, minHeight: 44, alignment: .leading)
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("Retour à l’accueil")
+                    .accessibilityLabel("返回首页")
                     Spacer()
                     Text("PL—02").plLabel(11, tracking: 0.1)
                 }
-                Text("Match").plDisplay(104, tracking: -0.04).foregroundStyle(PL.neon)
+                Text("比赛").plDisplay(104, tracking: -0.04).foregroundStyle(PL.neon)
                     .lineLimit(1).minimumScaleFactor(0.5).padding(.leading, -4)
                     .accessibilityAddTraits(.isHeader)
 
-                Text("01 — COMBIEN PAR ÉQUIPE").plLabel().padding(.top, 18)
+                Text("01 — 每队几人").plLabel().padding(.top, 18)
                 formatPicker.padding(.top, 6)
 
-                Text("02 — CE QUE LA CAMÉRA COUVRE").plLabel().padding(.top, 20)
+                Text("02 — 镜头覆盖范围").plLabel().padding(.top, 20)
                 CoverageDiagram(coverage: coverage).frame(height: 190).padding(.top, 8)
                 coverageButtons
 
@@ -70,7 +70,7 @@ struct MatchSetupView: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("\(value) contre \(value)")
+                .accessibilityLabel("\(value) 对 \(value)")
                 .accessibilityAddTraits(format == value ? .isSelected : [])
             }
         }
@@ -79,10 +79,10 @@ struct MatchSetupView: View {
 
     private var coverageButtons: some View {
         HStack(spacing: 0) {
-            coverageButton(.full, "Tout le terrain", PL.violet,
-                hint: "Caméra au bord, au milieu du terrain")
-            coverageButton(.half, "Une moitié", PL.orange,
-                hint: "Caméra derrière un but")
+            coverageButton(.full, "全场", PL.violet,
+                hint: "相机在边线中点")
+            coverageButton(.half, "半场", PL.orange,
+                hint: "相机在球门后")
         }
         .overlay(Rectangle().strokeBorder(PL.paper, lineWidth: 2).padding(.top, -2))
     }
@@ -108,8 +108,8 @@ struct MatchSetupView: View {
         VStack(spacing: 10) {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("03 — CITY STADE").plLabel()
-                    Text("Petit terrain fermé").font(PL.font(13, .light))
+                    Text("03 — 笼式小场").plLabel()
+                    Text("封闭小场地").font(PL.font(13, .light))
                 }
                 Spacer()
                 Button { cityStade.toggle() } label: {
@@ -123,8 +123,8 @@ struct MatchSetupView: View {
                     .animation(.easeOut(duration: 0.15), value: cityStade)
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("City stade")
-                .accessibilityValue(cityStade ? "activé" : "désactivé")
+                .accessibilityLabel("笼式小场")
+                .accessibilityValue(cityStade ? "已开启" : "已关闭")
                 .accessibilityAddTraits(.isToggle)
             }
             .frame(minHeight: 48)
@@ -137,7 +137,7 @@ struct MatchSetupView: View {
             onKickoff(.match(format: format, coverage: coverage, cityStade: cityStade))
         } label: {
             HStack {
-                Text("Coup d’envoi").plDisplay(30)
+                Text("开球").plDisplay(30)
                 Spacer()
                 Circle().fill(PL.ground).overlay(Circle().strokeBorder(PL.neon, lineWidth: 6))
                     .frame(width: 60, height: 60)
@@ -148,7 +148,7 @@ struct MatchSetupView: View {
             .background(PL.orange, in: Capsule())
         }
         .buttonStyle(.plain)
-        .accessibilityHint("Démarre le film et le suivi")
+        .accessibilityHint("开始录像和跟拍")
     }
 }
 
@@ -192,7 +192,7 @@ struct CoverageDiagram: View {
         }
         .accessibilityElement()
         .accessibilityLabel(coverage == .full
-            ? "Schéma : caméra au bord du terrain, au milieu, qui couvre tout le terrain"
-            : "Schéma : caméra derrière le but, qui couvre une moitié du terrain")
+            ? "示意图：相机在边线中点，覆盖全场"
+            : "示意图：相机在球门后，覆盖半场")
     }
 }

@@ -9,9 +9,9 @@ public struct HighlightMarker: Codable, Sendable, Equatable {
     public init(time: Double, kind: Kind) {
         self.time = time; self.kind = kind
         switch kind {
-        case .manual: label = "Moment marqué"
-        case .fastBall: label = "Ballon rapide"
-        case .ballReacquired: label = "Ballon retrouvé"
+        case .manual: label = "手动标记"
+        case .fastBall: label = "快速球"
+        case .ballReacquired: label = "重新找到球"
         }
     }
 }

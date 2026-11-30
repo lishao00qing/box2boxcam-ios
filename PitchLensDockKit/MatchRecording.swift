@@ -44,12 +44,12 @@ struct MatchRecording: Identifiable, Codable, Sendable {
         let asset = AVURLAsset(url: videoURL)
         guard (try? await asset.load(.isPlayable)) == true else {
             throw NSError(domain: "PitchLens.Recording", code: 11,
-                          userInfo: [NSLocalizedDescriptionKey: "Cette vidéo est absente ou incomplète. Les fichiers restent partageables."])
+                          userInfo: [NSLocalizedDescriptionKey: "视频缺失或不完整，文件仍可分享。"])
         }
         let status = await PHPhotoLibrary.requestAuthorization(for: .addOnly)
         guard status == .authorized || status == .limited else {
             throw NSError(domain: "PitchLens.Recording", code: 10,
-                          userInfo: [NSLocalizedDescriptionKey: "Autorise l’ajout aux Photos dans les réglages de l’iPhone."])
+                          userInfo: [NSLocalizedDescriptionKey: "请在 iPhone 设置中允许添加到照片。"])
         }
         try await PHPhotoLibrary.shared().performChanges {
             PHAssetChangeRequest.creationRequestForAssetFromVideo(atFileURL: videoURL)
@@ -127,10 +127,10 @@ struct SessionSetup: Equatable, Sendable {
         switch mode {
         case .match:
             let format = matchFormat ?? 7
-            var text = "\(format)V\(format) · " + (coverage == .half ? "UNE MOITIÉ" : "TOUT LE TERRAIN")
-            if cityStade == true { text += " · CITY STADE" }
+            var text = "\(format)V\(format) · " + (coverage == .half ? "半场" : "全场")
+            if cityStade == true { text += " · 笼式小场" }
             return text
-        case .solo: return "SOLO · BALLON"
+        case .solo: return "单人 · 球"
         case .libre: return "LIBRE"
         }
     }

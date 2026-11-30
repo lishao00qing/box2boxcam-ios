@@ -149,7 +149,7 @@ func checkHybridSparseOrientationConfirmation() async throws {
     for i in 0..<15 { previous = tick(&policy, [],Double(i)/10,people:players(1)) }
     var result: HybridDecision?
     for i in 0..<4 { result = tick(&policy, [],1.5+Double(i)*0.25,people:players(-1)) }
-    try expectEqual(result!.mode,"Orientation commune")
+    try expectEqual(result!.mode,"球员共同朝向")
     try expectTrue(result!.target!.x < previous!.target!.x)
 }
 

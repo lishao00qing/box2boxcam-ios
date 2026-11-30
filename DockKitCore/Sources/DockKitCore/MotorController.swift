@@ -74,7 +74,7 @@ public final class MotorController {
         queue.removeAll()
         manualEnabled = false
         status = .systemTracking
-        onLog?("Contrôle laissé à l’accessoire (suivi DockKit activé par l’Osmo).")
+        onLog?("控制权已交给云台（Osmo 开启了 DockKit 跟踪）。")
     }
 
     public func prepareManualControl() {
@@ -106,7 +106,7 @@ public final class MotorController {
 
     public func stop() {
         guard !isClosed else { return }
-        onLog?("Arrêt demandé ; attente de la réponse DockKit.")
+        onLog?("已请求停止，等待 DockKit 响应。")
         replacePending(with: .stop, status: .stopping)
     }
 
@@ -131,7 +131,7 @@ public final class MotorController {
         commandLease = Task { [weak self] in
             do { try await Task.sleep(until: deadline, clock: .continuous) } catch { return }
             guard let self, self.generation == token, self.status == .following else { return }
-            self.onLog?("Flux de suivi interrompu ; vitesse nulle demandée.")
+            self.onLog?("跟拍数据流中断，已请求零速度。")
             self.enqueueLatestVelocity(.zero, deadline: .now)
         }
         return true
@@ -230,7 +230,7 @@ public final class MotorController {
                     guard token == generation else { continue }
                     try await transport.setSystemTrackingEnabled(true)
                     manualEnabled = false
-                    onLog?("Suivi système activé : réponse DockKit reçue.")
+                    onLog?("系统跟踪已开启：收到 DockKit 响应。")
                     if token == generation { status = .systemTracking }
                 }
             } catch {
@@ -261,12 +261,12 @@ public final class MotorController {
         guard force || !manualEnabled || transport.isSystemTrackingEnabled else { return }
         try await transport.setSystemTrackingEnabled(false)
         manualEnabled = true
-        onLog?("Suivi système désactivé : réponse DockKit reçue.")
+        onLog?("系统跟踪已关闭：收到 DockKit 响应。")
     }
 
     private func send(_ velocity: MotorVelocity, log: Bool = true) async throws {
-        if log { onLog?(String(format: "Commande pitch %.3f / yaw %.3f rad/s", velocity.pitch, velocity.yaw)) }
+        if log { onLog?(String(format: "指令 俯仰 %.3f / 偏航 %.3f rad/s", velocity.pitch, velocity.yaw)) }
         try await transport.sendVelocity(velocity)
-        if log { onLog?("Réponse DockKit reçue pour la commande de vitesse.") }
+        if log { onLog?("已收到 DockKit 对速度指令的响应。") }
     }
 }

@@ -33,7 +33,7 @@ func checkHybridStayWithGroupOffAndLeadScaling() async throws {
     // A collapse never triggers the return while off.
     off = HybridCameraPolicy()
     for i in 0..<10 { _ = step(&off, row(10), Double(i) / 10) }
-    for i in 10..<40 { try expectTrue(step(&off, row(2), Double(i) / 10).mode != "Joueurs : retour vers le groupe") }
+    for i in 10..<40 { try expectTrue(step(&off, row(2), Double(i) / 10).mode != "球员：回到人群") }
 
     // Peak of 20 bodies without heading, then n bodies all facing +x: full lead 0.42 scaled by
     // (n / 20 - 0.40) / 0.30 -> 100 % of the peak: full, 55 %: half, 40 %: none (and no return).
@@ -43,7 +43,7 @@ func checkHybridStayWithGroupOffAndLeadScaling() async throws {
         for i in 0..<10 { _ = step(&policy, row(20, facing: 0), Double(i) / 10) }
         var result: HybridDecision?
         for i in 10..<35 { result = step(&policy, row(count), Double(i) / 10) }
-        try expectEqual(result!.mode, "Orientation commune")
+        try expectEqual(result!.mode, "球员共同朝向")
         try expectTrue(result!.groupInView == count && result!.groupPeak == 20)
         try expectTrue(abs(result!.playerTarget!.x - (0.5 + 0.42 * scale)) < 1e-3)
     }
@@ -57,24 +57,24 @@ func checkHybridStayWithGroupReturnAndWeakContinuation() async throws {
     for i in 0..<10 { _ = step(&policy, row(10), Double(i) / 10) }
     let pan = HybridVector(0.8, 0.5)
     var previous = step(&policy, row(3), 1.0, center: pan)
-    try expectEqual(previous.mode, "Joueurs : retour vers le groupe")
+    try expectEqual(previous.mode, "球员：回到人群")
     for i in 11..<20 {
         let result = step(&policy, row(3), Double(i) / 10, center: pan)
-        try expectEqual(result.mode, "Joueurs : retour vers le groupe")
+        try expectEqual(result.mode, "球员：回到人群")
         let world = result.playerTarget!.x + 0.3, before = previous.playerTarget!.x + 0.3
         try expectTrue(world < before && before - world <= 0.03 + 1e-9)  // rate 0.30 / s
         previous = result
     }
     // 6 players back in view (>= 60 % of the remembered peak): following resumes.
-    try expectTrue(step(&policy, row(6), 2.0, center: pan).mode != "Joueurs : retour vers le groupe")
+    try expectTrue(step(&policy, row(6), 2.0, center: pan).mode != "球员：回到人群")
 
     // Without recovery the return ends after 6 s and does not restart on the stale peak.
     policy = HybridCameraPolicy(); policy.stayWithGroup = true
     for i in 0..<10 { _ = step(&policy, row(10), Double(i) / 10) }
     var modes: [String] = []
     for i in 10..<90 { modes.append(step(&policy, row(3), Double(i) / 10, center: pan).mode) }
-    try expectTrue(modes[0..<60].allSatisfy { $0 == "Joueurs : retour vers le groupe" })
-    try expectTrue(modes[61...].allSatisfy { $0 != "Joueurs : retour vers le groupe" })
+    try expectTrue(modes[0..<60].allSatisfy { $0 == "球员：回到人群" })
+    try expectTrue(modes[61...].allSatisfy { $0 != "球员：回到人群" })
 
     // Rule 4: after a peak of 6, only 2 of 6 visible bodies keep the heading. Off, they continue
     // the lead (required max(2, 25 %)); on, fewer than 3 cannot, so the memorised direction expires.
@@ -82,9 +82,9 @@ func checkHybridStayWithGroupReturnAndWeakContinuation() async throws {
     on.stayWithGroup = true
     var a: HybridDecision?, b: HybridDecision?
     for i in 0..<10 { a = step(&off, row(6), Double(i) / 10); b = step(&on, row(6), Double(i) / 10) }
-    try expectTrue(a!.mode == "Orientation commune" && b!.mode == "Orientation commune")
+    try expectTrue(a!.mode == "球员共同朝向" && b!.mode == "球员共同朝向")
     for i in 10..<25 { a = step(&off, row(6, facing: 2), Double(i) / 10); b = step(&on, row(6, facing: 2), Double(i) / 10) }
-    try expectEqual(a!.mode, "Orientation commune")
-    try expectEqual(b!.mode, "Recentrage joueurs")
+    try expectEqual(a!.mode, "球员共同朝向")
+    try expectEqual(b!.mode, "按球员重新居中")
     try expectTrue(b!.groupPeak == 6 && b!.groupInView == 6)
 }

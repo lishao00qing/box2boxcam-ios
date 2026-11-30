@@ -95,7 +95,7 @@ struct RecordingScreen: View {
                 .background(PL.ground, in: Circle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Retour à l’accueil")
+        .accessibilityLabel("返回首页")
     }
 
     @ViewBuilder
@@ -111,12 +111,12 @@ struct RecordingScreen: View {
             .background(PL.orange, in: Capsule())
             .opacity(status.recordingState == .recording ? 1 : 0.6)
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(status.recordingState == .recording ? "Enregistrement : \(Self.clock(status.elapsed))" : "Enregistrement en préparation")
+            .accessibilityLabel(status.recordingState == .recording ? "录制中：\(Self.clock(status.elapsed))" : "正在准备录制")
         } else {
             Button(action: startRecording) {
                 HStack(spacing: 10) {
                     Circle().fill(PL.ground).frame(width: 28, height: 28)
-                    Text("Filmer").plDisplay(22, tracking: -0.02)
+                    Text("录像").plDisplay(22, tracking: -0.02)
                 }
                 .padding(.leading, 8).padding(.trailing, 18)
                 .frame(height: 44)
@@ -124,7 +124,7 @@ struct RecordingScreen: View {
                 .background(PL.orange, in: Capsule())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("Filmer : enregistrer la vidéo avec les logs")
+            .accessibilityLabel("录像：保存视频和日志")
         }
     }
 
@@ -136,7 +136,7 @@ struct RecordingScreen: View {
                 .padding(.horizontal, 16).frame(height: 44)
                 .overlay(Capsule().strokeBorder(PL.paper, lineWidth: 2))
                 .background(PL.ground.opacity(0.35), in: Capsule())
-                .accessibilityLabel("Session : \(session.summary)")
+                .accessibilityLabel("会话：\(session.summary)")
         }
     }
 
@@ -147,14 +147,14 @@ struct RecordingScreen: View {
                 .background(PL.ground, in: Circle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Réglages avancés")
+        .accessibilityLabel("高级设置")
     }
 
     private var followButton: some View {
         Button(action: toggleFollowing) {
             HStack(spacing: 8) {
                 Image(systemName: status.following ? "pause.fill" : "play.fill").font(.system(size: 13, weight: .bold))
-                Text(status.following ? "Pause" : "Suivre").plDisplay(15, .extraBold, tracking: -0.01)
+                Text(status.following ? "暂停" : "跟拍").plDisplay(15, .extraBold, tracking: -0.01)
             }
             .padding(.horizontal, 16).frame(height: 44)
             .foregroundStyle(status.following ? PL.paper : PL.ground)
@@ -162,7 +162,7 @@ struct RecordingScreen: View {
             .overlay(Capsule().strokeBorder(PL.paper, lineWidth: 2))
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(status.following ? "Mettre le suivi en pause" : "Reprendre le suivi")
+        .accessibilityLabel(status.following ? "暂停跟拍" : "恢复跟拍")
     }
 
     private var stopButton: some View {
@@ -178,13 +178,13 @@ struct RecordingScreen: View {
         }
         .buttonStyle(.plain)
         .disabled(status.recordingState == .stopping)
-        .accessibilityLabel("Arrêter le film")
+        .accessibilityLabel("停止录像")
     }
 
     private func highlightButton(size: CGFloat) -> some View {
         Button { model.markHighlight() } label: {
             VStack(spacing: 4) {
-                Text("À revoir").plDisplay(20)
+                Text("回看标记").plDisplay(20)
                 Text(Self.moments(status.highlights)).plLabel(12, tracking: 0.06)
                     .lineLimit(1).minimumScaleFactor(0.7).padding(.horizontal, 8)
             }
@@ -193,7 +193,7 @@ struct RecordingScreen: View {
             .background(PL.neon, in: Circle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Marquer ce moment à revoir")
+        .accessibilityLabel("标记这个时刻以便回看")
         .accessibilityValue(Self.moments(status.highlights).lowercased())
     }
 
@@ -218,35 +218,35 @@ struct RecordingScreen: View {
     @ViewBuilder
     private var calibrationControls: some View {
         if status.calibrationStep == .review {
-            pillButton("Valider", filled: true) {
+            pillButton("确认", filled: true) {
                 model.acceptCalibration()
                 if kickoff { startKickoff() }
             }
-            pillButton("Recommencer", filled: false) { model.beginCalibration() }
+            pillButton("重来", filled: false) { model.beginCalibration() }
         } else if status.connected {
             HStack(spacing: 6) {
-                arrow("arrow.left", .left, "Tourner à gauche")
+                arrow("arrow.left", .left, "向左转")
                 VStack(spacing: 6) {
-                    arrow("arrow.up", .up, "Monter")
-                    arrow("arrow.down", .down, "Baisser")
+                    arrow("arrow.up", .up, "上仰")
+                    arrow("arrow.down", .down, "下俯")
                 }
-                arrow("arrow.right", .right, "Tourner à droite")
+                arrow("arrow.right", .right, "向右转")
             }
         }
-        pillButton("Passer", filled: false) {
+        pillButton("跳过", filled: false) {
             model.cancelCalibration()
             if kickoff && !status.following { startKickoff() }
         }
     }
 
     private var calibrateButton: some View {
-        pillButton(status.calibrated ? "Refaire le terrain" : "Terrain", filled: false) {
+        pillButton(status.calibrated ? "重新标定球场" : "球场", filled: false) {
             kickoffTask?.cancel()
             notice = nil
             model.beginCalibration()
         }
-        .accessibilityHint(behindGoal ? "Touche le pied de ta cage puis de la cage d’en face pour situer le terrain"
-                                      : "Touche le pied des deux cages pour situer le terrain")
+        .accessibilityHint(behindGoal ? "先点你这边球门的底部，再点对面球门的底部，用来定位球场"
+                                      : "点两个球门的底部来定位球场")
     }
 
     private var removePitchButton: some View {
@@ -260,7 +260,7 @@ struct RecordingScreen: View {
                 .overlay(Circle().strokeBorder(PL.paper, lineWidth: 2))
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Effacer le terrain et suivre sans lui")
+        .accessibilityLabel("清除球场标定，不用它直接跟拍")
     }
 
     private func arrow(_ symbol: String, _ direction: DockKitModel.Direction, _ label: String) -> some View {
@@ -289,13 +289,13 @@ struct RecordingScreen: View {
 
     private func startRecording() {
         notice = nil
-        guard model.canRecord else { notice = "Caméra pas encore prête ; réessaie dans un instant."; return }
+        guard model.canRecord else { notice = "相机还没准备好，请稍后再试。"; return }
         model.startRecording()
     }
 
     private func toggleFollowing() {
         if status.following { model.stop(); return }
-        if let blocker = model.requestFollowing() { notice = "Suivi impossible : " + blocker }
+        if let blocker = model.requestFollowing() { notice = "无法跟拍：" + blocker }
         else { notice = nil }
     }
 
@@ -303,7 +303,7 @@ struct RecordingScreen: View {
     /// The pitch is never built automatically: the user touches « Terrain » when they want it.
     private func startKickoff() {
         kickoffTask?.cancel()
-        notice = "Préparation du coup d’envoi…"
+        notice = "正在准备开球…"
         kickoffTask = Task { @MainActor in
             do { try await Task.sleep(for: .milliseconds(800)) } catch { return }
             for _ in 0..<100 {
@@ -314,7 +314,7 @@ struct RecordingScreen: View {
                 }
                 do { try await Task.sleep(for: .milliseconds(100)) } catch { return }
             }
-            notice = "Suivi non démarré : " + (model.followStartBlocker ?? "touche Suivre")
+            notice = "跟拍未开始：" + (model.followStartBlocker ?? "请点「跟拍」")
         }
     }
 
@@ -326,7 +326,7 @@ struct RecordingScreen: View {
     }
 
     static func moments(_ count: Int) -> String {
-        count <= 1 ? "\(count) MOMENT" : "\(count) MOMENTS"
+        count <= 1 ? "\(count) 个时刻" : "\(count) 个时刻"
     }
 }
 
@@ -337,8 +337,8 @@ private struct DriverIndicator: View {
 
     var body: some View {
         HStack(spacing: 0) {
-            segment("Ballon", active: driver == .ball)
-            segment("Joueurs", active: driver == .players)
+            segment("球", active: driver == .ball)
+            segment("球员", active: driver == .players)
         }
         .frame(height: 44)
         .overlay(Capsule().strokeBorder(PL.neon, lineWidth: 2))
@@ -358,11 +358,11 @@ private struct DriverIndicator: View {
 
     private var label: String {
         let source = switch driver {
-        case .ball: "le ballon"
-        case .players: "les joueurs"
-        case .none: "rien pour l’instant"
+        case .ball: "球"
+        case .players: "球员"
+        case .none: "暂无目标"
         }
-        return "Caméra guidée par \(source)" + (following ? "" : ", suivi en pause")
+        return "镜头由\(source)引导" + (following ? "" : "，跟拍已暂停")
     }
 }
 

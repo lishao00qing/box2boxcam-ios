@@ -173,7 +173,7 @@ final class BallDetector: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate
                     do {
                         guard let url = Bundle.main.url(forResource: profile.resource, withExtension: "mlmodelc") else {
                             throw NSError(domain: "PitchLens.Model", code: 1,
-                                          userInfo: [NSLocalizedDescriptionKey: "Modèle de ballon absent de l’app"])
+                                          userInfo: [NSLocalizedDescriptionKey: "App 中缺少球识别模型"])
                         }
                         let configuration = MLModelConfiguration()
                         configuration.computeUnits = .all
@@ -185,7 +185,7 @@ final class BallDetector: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate
                 }
                 guard let request = requests[profile] else {
                     throw NSError(domain: "PitchLens.Model", code: 2,
-                                  userInfo: [NSLocalizedDescriptionKey: loadErrors[profile] ?? "Modèle indisponible"])
+                                  userInfo: [NSLocalizedDescriptionKey: loadErrors[profile] ?? "模型不可用"])
                 }
                 // Capture pixels remain unrotated; Vision receives the same rotation
                 // as the preview, BEFORE inference. Its boxes are already upright.
@@ -224,7 +224,7 @@ final class BallDetector: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate
                 }
                 guard let observations = request.results as? [VNRecognizedObjectObservation] else {
                     throw NSError(domain: "PitchLens.Model", code: 3,
-                                  userInfo: [NSLocalizedDescriptionKey: "Sortie du modèle incompatible avec Vision"])
+                                  userInfo: [NSLocalizedDescriptionKey: "模型输出与 Vision 不兼容"])
                 }
                 let candidates = observations.compactMap { observation -> (CGRect, Double)? in
                     guard let label = observation.labels.first(where: { $0.identifier == profile.label }) else { return nil }
@@ -330,7 +330,7 @@ final class BallDetector: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate
             guard self.enabled, let pixels = self.lastPixels, let frame = self.lastFrame,
                   frame.generation == self.generation else {
                 completion(.failure(NSError(domain: "PitchLens.Snapshot", code: 1,
-                    userInfo: [NSLocalizedDescriptionKey: "Attends une analyse caméra puis réessaie"])))
+                    userInfo: [NSLocalizedDescriptionKey: "请等待一次画面分析后再试"])))
                 return
             }
             let objects = self.lastObjects
@@ -356,7 +356,7 @@ final class BallDetector: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate
                       let uprightPNG = context.pngRepresentation(of: raw.oriented(orientation),
                           format: .RGBA8, colorSpace: colorSpace) else {
                     throw NSError(domain: "PitchLens.Snapshot", code: 2,
-                                  userInfo: [NSLocalizedDescriptionKey: "Capture d’image impossible"])
+                                  userInfo: [NSLocalizedDescriptionKey: "无法截取画面"])
                 }
                 let rawURL = directory.appendingPathComponent("capteur.png")
                 let imageURL = directory.appendingPathComponent("image-analysee.png")

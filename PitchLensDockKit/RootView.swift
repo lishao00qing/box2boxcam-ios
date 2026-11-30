@@ -90,12 +90,12 @@ struct RootView: View {
         .sheet(isPresented: $showRecordings) { RecordingLibrary(recordings: model.recordings) }
         .task {
             if scenePhase == .active { model.activate() }
-            model.note(PL.customFontsAvailable ? "Police Inter Tight chargée." : "Police Inter Tight absente ; police système utilisée.")
+            model.note(PL.customFontsAvailable ? "Inter Tight 字体已加载。" : "未找到 Inter Tight 字体，使用系统字体。")
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { model.activate() }
             else if phase == .background { model.suspend() }
-            else if model.isFollowing { model.stop(message: "App inactive ; suivi arrêté") }
+            else if model.isFollowing { model.stop(message: "App 未激活，跟拍已停止") }
         }
     }
 
@@ -150,22 +150,22 @@ struct HomeView: View {
             Spacer(minLength: 0)
             HStack(spacing: 6) {
                 Rectangle().fill(status.connected ? PL.neon : PL.orange).frame(width: 8, height: 8)
-                Text(status.connected ? "PIED CONNECTÉ" : "PIED NON CONNECTÉ").plLabel(11, tracking: 0.1)
+                Text(status.connected ? "云台已连接" : "云台未连接").plLabel(11, tracking: 0.1)
             }
             .accessibilityElement(children: .combine)
             Button(action: onSettings) {
                 Image(systemName: "gearshape").font(.system(size: 18, weight: .medium))
                     .frame(width: 44, height: 44)
             }
-            .accessibilityLabel("Réglages avancés")
+            .accessibilityLabel("高级设置")
         }
         .frame(minHeight: 44)
     }
 
     private var title: some View {
         HStack(spacing: 0) {
-            Text("On filme ").plDisplay(28, .extraBold)
-            Text("quoi").plDisplay(28, .black)
+            Text("拍").plDisplay(28, .extraBold)
+            Text("什么").plDisplay(28, .black)
                 .padding(.horizontal, 14).padding(.top, 2).padding(.bottom, 4)
                 .background(PL.violet, in: Capsule())
                 .rotationEffect(.degrees(-4))
@@ -195,7 +195,7 @@ struct HomeView: View {
                     }
                     Spacer()
                     HStack(alignment: .bottom) {
-                        Text("Match").plDisplay(88).lineLimit(1).minimumScaleFactor(0.6)
+                        Text("比赛").plDisplay(88).lineLimit(1).minimumScaleFactor(0.6)
                         Spacer()
                         Text("→").plDisplay(22, .extraBold).foregroundStyle(PL.neon)
                             .frame(width: 44, height: 44).background(PL.ground, in: Circle())
@@ -210,7 +210,7 @@ struct HomeView: View {
             .rotationEffect(.degrees(-3))
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Match, à 5, 7, 8 ou 11")
+        .accessibilityLabel("比赛：5、7、8 或 11 人制")
     }
 
     private var soloCard: some View {
@@ -221,8 +221,8 @@ struct HomeView: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                     .padding(.top, 12).padding(.leading, 8)
                 VStack(alignment: .leading, spacing: 18) {
-                    Text("Toi + ton ballon").font(PL.font(15, .light))
-                    Text("Solo").plDisplay(46)
+                    Text("你 + 你的球").font(PL.font(15, .light))
+                    Text("单人").plDisplay(46)
                 }
                 .padding(.leading, 12).padding(.bottom, 12)
             }
@@ -230,7 +230,7 @@ struct HomeView: View {
             .frame(height: 250).clipped()
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Solo : toi et ton ballon, le suivi démarre tout de suite")
+        .accessibilityLabel("单人：你和你的球，跟拍立即开始")
     }
 
     private var libreCard: some View {
@@ -240,22 +240,22 @@ struct HomeView: View {
                 TrackRings().frame(width: 150, height: 190)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
                     .offset(y: -34)
-                Text("Libre").plDisplay(46).padding(.leading, 12).padding(.bottom, 10)
+                Text("自由").plDisplay(46).padding(.leading, 12).padding(.bottom, 10)
             }
             .foregroundStyle(PL.paper)
             .frame(height: 250).clipped()
             .overlay(Rectangle().strokeBorder(PL.paper, lineWidth: 2))
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Libre : tes réglages avancés, sans préréglage")
+        .accessibilityLabel("自由：使用你的高级设置，不套用预设")
     }
 
     private var buildPitchButton: some View {
         Button(action: onBuildPitch) {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Construire le terrain").plDisplay(22, .extraBold, tracking: -0.01)
-                    Text("Touche les deux cages, le terrain se dessine").font(PL.font(13, .light))
+                    Text("标定球场").plDisplay(22, .extraBold, tracking: -0.01)
+                    Text("点两个球门，球场自动画出").font(PL.font(13, .light))
                 }
                 Spacer()
                 Text("→").plDisplay(22, .extraBold).foregroundStyle(PL.ground)
@@ -267,7 +267,7 @@ struct HomeView: View {
             .contentShape(Capsule())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Construire le terrain : touche les deux cages, le terrain se dessine sur l’image")
+        .accessibilityLabel("标定球场：点两个球门，球场会画在画面上")
     }
 
     private func lastFilm(_ recording: MatchRecording) -> some View {
@@ -284,18 +284,18 @@ struct HomeView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Dernier film : \(Self.describe(recording)). Ouvre les films enregistrés")
+        .accessibilityLabel("最近录像：\(Self.describe(recording))。打开已录视频")
     }
 
     static func describe(_ recording: MatchRecording) -> String {
         let date = recording.startedAt.formatted(.dateTime.day().month(.abbreviated).locale(Locale(identifier: "fr_FR")))
             .uppercased().replacingOccurrences(of: ".", with: "")
         let seconds = Int(recording.durationSeconds)
-        let duration = seconds < 60 ? "\(seconds) S" : "\(seconds / 60) MIN"
-        var parts = ["DERNIER FILM —"]
+        let duration = seconds < 60 ? "\(seconds) 秒" : "\(seconds / 60) 分钟"
+        var parts = ["最近录像 —"]
         if let label = recording.sessionLabel { parts.append(label + " ·") }
         parts.append("\(date) · \(duration)")
-        if recording.interrupted { parts.append("· INTERROMPU") }
+        if recording.interrupted { parts.append("· 已中断") }
         return parts.joined(separator: " ")
     }
 }

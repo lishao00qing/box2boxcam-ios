@@ -72,7 +72,7 @@ final class HybridVisionProcessor {
                     try self.loadModels()
                     let upright = CIImage(cvPixelBuffer: pixels).oriented(orientation)
                     guard let image = self.context.createCGImage(upright, from: upright.extent) else {
-                        throw NSError(domain: "PitchLens.Hybrid", code: 1, userInfo: [NSLocalizedDescriptionKey: "Image joueurs indisponible"])
+                        throw NSError(domain: "PitchLens.Hybrid", code: 1, userInfo: [NSLocalizedDescriptionKey: "球员画面不可用"])
                     }
                     let people = try self.infer(image: image, center: center, timestamp: timestamp, horizontalFOV: horizontalFOV)
                     return HybridPeopleSnapshot(timestamp: timestamp, cameraCenter: center, people: people,
@@ -91,7 +91,7 @@ final class HybridVisionProcessor {
     private func loadModels() throws {
         func load(_ name: String) throws -> VNCoreMLRequest {
             guard let url = Bundle.main.url(forResource: name, withExtension: "mlmodelc") else {
-                throw NSError(domain: "PitchLens.Hybrid", code: 2, userInfo: [NSLocalizedDescriptionKey: "Modèle absent : \(name)"])
+                throw NSError(domain: "PitchLens.Hybrid", code: 2, userInfo: [NSLocalizedDescriptionKey: "缺少模型：\(name)"])
             }
             let configuration = MLModelConfiguration(); configuration.computeUnits = .all
             let request = VNCoreMLRequest(model: try VNCoreMLModel(for: MLModel(contentsOf: url, configuration: configuration)))

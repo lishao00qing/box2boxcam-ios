@@ -761,8 +761,8 @@ final class PreviewView: UIView {
             return
         }
         let available = visibleImage.insetBy(dx: 2, dy: 2)
-        confidenceLabel.text = String(format: "%.1f %% · brut", confidence * 100)
-        confidenceLabel.accessibilityLabel = "Confiance du ballon : \(confidenceLabel.text ?? "")"
+        confidenceLabel.text = String(format: "%.1f %% · 原始", confidence * 100)
+        confidenceLabel.accessibilityLabel = "球置信度：\(confidenceLabel.text ?? "")"
         let textSize = confidenceLabel.sizeThatFits(available.size)
         let width = min(textSize.width + 12, available.width)
         let height = min(textSize.height + 6, available.height)

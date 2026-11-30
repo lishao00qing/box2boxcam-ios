@@ -228,7 +228,7 @@ public struct HybridCameraPolicy {
             return local.x >= 0 && local.x <= 1 && local.y >= 0 && local.y <= 1 && $0.height > 0
         } : []
         var peopleTarget: HybridVector?
-        var playerMode = "Recentrage joueurs"
+        var playerMode = "按球员重新居中"
         var support = 0
         var confirmedHeading: HybridVector?
         var leadScale = 1.0
@@ -316,7 +316,7 @@ public struct HybridCameraPolicy {
             }.count
         }
         if groupReturning {
-            playerMode = "Joueurs : retour vers le groupe"
+            playerMode = "球员：回到人群"
             if playerReference == nil { playerReference = groupReturnCenter }
             else { playerReference = playerReference! + (groupReturnCenter - playerReference!)
                 .clipped(-Self.groupReturnRate * step, Self.groupReturnRate * step) }
@@ -325,7 +325,7 @@ public struct HybridCameraPolicy {
             if let direction, timestamp - lastSupport <= 1.2 {
                 let lead = self.lead * leadScale
                 desired = base + HybridVector(direction.x * lead, max(-0.25, min(0.25, direction.y * lead * imageAspectRatio)))
-                playerMode = confirmedHeading == nil ? "Direction mémorisée" : "Orientation commune"
+                playerMode = confirmedHeading == nil ? "沿用记忆方向" : "球员共同朝向"
                 rate = 0.45
                 if let playerReference, (desired - playerReference).dot(direction) < 0 { rate = 0.15 }
             }
@@ -396,20 +396,20 @@ public struct HybridCameraPolicy {
         if ballTarget == nil { weight = 0 }
         else { weight += max(-3 * step, min(2.2 * step, (ballActive ? 1 : 0) - weight)) }
         var fallback = playerReference
-        var mode = playerMode, reason = "Le ballon n’a pas la priorité ; les joueurs visibles guident le cadrage."
+        var mode = playerMode, reason = "球未获得优先权，由可见球员引导构图。"
         if let exitDirection, let exitTarget, timestamp < exitUntil {
             if let confirmedHeading, confirmedHeading.dot(exitDirection) < -0.5 { exitUntil = timestamp }
             else {
                 fallback = exitTarget
                 if let playerReference, (playerReference - exitTarget).dot(exitDirection) > 0 { fallback = playerReference }
-                mode = "Recherche côté de sortie"; reason = "Une piste fiable a disparu au bord ; le côté de sortie est conservé temporairement."
+                mode = "在出画一侧搜索"; reason = "可靠轨迹在画面边缘消失，暂时保持朝出画一侧。"
             }
         }
         var desired = fallback
         if let ballTarget, weight > 0 {
             desired = (fallback ?? cameraCenter) * (1 - weight) + ballTarget * weight
-            mode = weight >= 0.85 ? "Ballon continu" : "Transition ballon / joueurs"
-            reason = weight >= 0.85 ? "La trajectoire est continue et cohérente ; le ballon pilote." : "Le relais change progressivement la cible, sans réinitialiser la vitesse."
+            mode = weight >= 0.85 ? "球持续可见" : "球 / 球员切换中"
+            reason = weight >= 0.85 ? "轨迹连续一致，由球主导镜头。" : "目标逐步切换，不重置速度。"
         }
         var localTarget: HybridVector?
         if let desired {
@@ -418,7 +418,7 @@ public struct HybridCameraPolicy {
             localTarget = (reference! - offset).clipped(0.02, 0.98)
             if ballActive { playerReference = reference }
         } else {
-            mode = "Observation sans indice"; reason = "Aucune cible récente suffisamment fiable ; arrêt du mouvement."
+            mode = "无可用线索"; reason = "近期没有足够可靠的目标，停止转动。"
         }
         return HybridDecision(timestamp: timestamp, target: localTarget,
             playerTarget: playerReference.map { $0 - offset }, ballPoint: ballTarget.map { $0 - offset },

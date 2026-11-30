@@ -150,5 +150,5 @@ func checkHighlightDetector() async throws {
     try expectEqual(detector.update(timestamp: 14, ball: HybridVector(0.5, 0.5)), .ballReacquired)
     let marker = HighlightMarker(time: 12.5, kind: .manual)
     let json = String(decoding: try JSONEncoder().encode(marker), as: UTF8.self)
-    try expectTrue(json.contains("\"kind\":\"manual\"") && json.contains("Moment marqué"))
+    try expectTrue(json.contains("\"kind\":\"manual\"") && json.contains("手动标记"))
 }

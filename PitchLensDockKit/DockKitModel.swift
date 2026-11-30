@@ -16,9 +16,9 @@ final class DockKitModel: ObservableObject {
     @Published private(set) var accessoryName: String?
     @Published private(set) var hardware = "—"
     @Published private(set) var firmware = "—"
-    @Published private(set) var connectionMessage = "En attente de l'Osmo"
+    @Published private(set) var connectionMessage = "等待 Osmo 连接"
     @Published private(set) var motorStatus: MotorController.Status = .unprepared
-    @Published private(set) var telemetry = "Aucune télémétrie reçue"
+    @Published private(set) var telemetry = "未收到遥测数据"
     @Published private(set) var limitsDescription = "—"
     @Published private(set) var logs: [LogEntry] = []
     @Published var speed = 0.20 {
@@ -26,7 +26,7 @@ final class DockKitModel: ObservableObject {
             let bounded = speed.isFinite ? min(0.30, max(0.05, speed)) : 0.20
             if speed != bounded { speed = bounded; return }
             UserDefaults.standard.set(speed, forKey: "pitchlens.motorSpeed")
-            appendLog(String(format: "Vitesse maximale : %.2f rad/s", speed))
+            appendLog(String(format: "最高速度：%.2f rad/s", speed))
             logRecordingConfiguration()
         }
     }
@@ -54,9 +54,9 @@ final class DockKitModel: ObservableObject {
         func instruction(behindGoal: Bool) -> String {
             switch self {
             case .idle: ""
-            case .leftGoal: behindGoal ? "1/2 — Touche le pied de ta cage" : "1/2 — Touche le pied de la cage de gauche"
-            case .rightGoal: behindGoal ? "2/2 — Touche le pied de la cage d’en face" : "2/2 — Touche le pied de la cage de droite"
-            case .review: "Le terrain tombe juste ?"
+            case .leftGoal: behindGoal ? "1/2 — 点你这边球门的底部" : "1/2 — 点左边球门的底部"
+            case .rightGoal: behindGoal ? "2/2 — 点对面球门的底部" : "2/2 — 点右边球门的底部"
+            case .review: "球场线对得上吗？"
             }
         }
         var marking: Bool { self == .leftGoal || self == .rightGoal }
@@ -81,12 +81,12 @@ final class DockKitModel: ObservableObject {
     /// Short message about the pitch shown on the filming screen (cleared when a calibration starts).
     @Published private(set) var pitchNotice: String?
     private var lastPitchFilterLog = -Double.infinity
-    @Published private(set) var hybridPerformance = "Analyse des joueurs en attente"
+    @Published private(set) var hybridPerformance = "等待球员分析"
     @Published var useHybrid = true {
         didSet {
             guard useHybrid != oldValue else { return }
             Self.save(useHybrid, "useHybrid")
-            stop(message: "Mode changé ; relance le suivi")
+            stop(message: "模式已更改，请重新开始跟拍")
             hybridPolicy.reset(); hybridDecision = nil; hybridReference = nil
             camera.setHybridEnabled(useHybrid)
             recordingWriter?.append("trackingMode", at: ProcessInfo.processInfo.systemUptime,
@@ -120,14 +120,14 @@ final class DockKitModel: ObservableObject {
     private var hybridReference: UUID?
     private var lastHybridLog = -Double.infinity
     @Published private(set) var selectionLocation: BallTrailPoint?
-    @Published private(set) var ballMessage = "Chargement du détecteur de ballon…"
-    @Published private(set) var followMessage = "Suivi arrêté"
+    @Published private(set) var ballMessage = "正在加载球识别模型…"
+    @Published private(set) var followMessage = "跟拍已停止"
     @Published private(set) var followVelocity = MotorVelocity.zero
-    @Published private(set) var detectionDiagnostic = "En attente de la première analyse"
-    @Published private(set) var detectionPerformance = "Mesure des analyses…"
+    @Published private(set) var detectionDiagnostic = "等待第一次分析"
+    @Published private(set) var detectionPerformance = "正在测量分析速度…"
     @Published private(set) var ballTrail: [BallTrailPoint] = []
     @Published var showBallTrail = true { didSet { Self.save(showBallTrail, "showBallTrail") } }
-    @Published private(set) var ballMotionDescription = "Vitesse apparente en attente"
+    @Published private(set) var ballMotionDescription = "等待画面速度数据"
     @Published var deadZone = 0.005 { didSet { Self.save(deadZone, "deadZone"); logRecordingConfiguration() } }
     @Published var confidenceThreshold = 0.25 {
         didSet {
@@ -235,7 +235,7 @@ final class DockKitModel: ObservableObject {
     }
     @Published private(set) var anticipatedTarget: BallTrailPoint?
     private var observation = BallObservationState()
-    @Published private(set) var detectionSummary = "Détecteur en attente"
+    @Published private(set) var detectionSummary = "识别模型等待中"
     private var latestTrackedBall: TrackedBall?
     private var freshnessTask: Task<Void, Never>?
     private var lastDetectionLog = -Double.infinity
@@ -289,13 +289,13 @@ final class DockKitModel: ObservableObject {
         useHybrid ? (hybridDecision.map { $0.selectedBall != nil && $0.ballWeight >= 0.5 } ?? false) : latestTrackedBall != nil
     }
     var followStartBlocker: String? {
-        if !isActive { return "App inactive" }
-        if accessory == nil || controller == nil { return "Connecte l’Osmo via DockKit" }
-        if !camera.isRunning { return "En attente de la caméra" }
-        if isChangingCamera || camera.isSwitchingCamera { return "Changement de caméra…" }
-        if motorStatus == .preparing || motorStatus == .stopping { return "Préparation du contrôle moteur…" }
-        if motorStatus != .ready { return "Active le contrôle manuel" }
-        if !detectorReady { return "En attente du détecteur" }
+        if !isActive { return "App 未激活" }
+        if accessory == nil || controller == nil { return "请通过 DockKit 连接 Osmo" }
+        if !camera.isRunning { return "等待相机" }
+        if isChangingCamera || camera.isSwitchingCamera { return "正在切换摄像头…" }
+        if motorStatus == .preparing || motorStatus == .stopping { return "正在准备云台控制…" }
+        if motorStatus != .ready { return "请开启手动控制" }
+        if !detectorReady { return "等待识别模型" }
         return nil
     }
 
@@ -342,11 +342,11 @@ final class DockKitModel: ObservableObject {
         applyLocalSearchWindow()
         camera.onUnavailable = { [weak self] in
             guard let self, self.isActive else { return }
-            self.appendLog("Caméra indisponible ; arrêt demandé.")
+            self.appendLog("相机不可用，已请求停止。")
             self.clearBallObservation()
             self.resetDetectionMetrics()
             self.detectorReady = false
-            self.stop(message: "Caméra interrompue ; relance le suivi")
+            self.stop(message: "相机被中断，请重新开始跟拍")
             self.stopRecording(interrupted: true)
         }
         camera.onDetection = { [weak self] frame in self?.receive(frame) }
@@ -355,15 +355,15 @@ final class DockKitModel: ObservableObject {
             self.clearBallObservation()
             self.resetDetectionMetrics()
             self.detectorReady = false
-            self.ballMessage = "Nouvelle analyse en attente…"
+            self.ballMessage = "等待新的分析…"
             if self.isFollowing {
-                self.stop(message: "Orientation ou modèle modifié ; relance le suivi")
+                self.stop(message: "方向或模型已更改，请重新开始跟拍")
             }
         }
         cameraObservation = camera.objectWillChange.sink { [weak self] _ in
             self?.objectWillChange.send()
         }
-        appendLog("iOS \(Self.osVersion) ; diagnostic DockKit prêt.")
+        appendLog("iOS \(Self.osVersion)，DockKit 诊断就绪。")
     }
 
     func activate() {
@@ -391,7 +391,7 @@ final class DockKitModel: ObservableObject {
             await previousController?.waitUntilIdle()
             guard let self, self.epoch == token, !Task.isCancelled else { return }
             self.controller = nil
-            self.connectionMessage = "En attente de l'Osmo — appairage NFC DockKit"
+            self.connectionMessage = "等待 Osmo — 请用 NFC 完成 DockKit 配对"
             await self.listen(token: token)
         }
     }
@@ -399,11 +399,11 @@ final class DockKitModel: ObservableObject {
     /// Subscribes to DockKit dock/undock events. Restarted by `superviseRemote` while no Osmo shows up.
     private func listen(token: UUID) async {
             listenStartedAt = ProcessInfo.processInfo.systemUptime
-            self.appendLog("Écoute des connexions DockKit.")
+            self.appendLog("正在监听 DockKit 连接。")
             do {
                 for await event in try DockAccessoryManager.shared.accessoryStateChanges {
                     guard self.epoch == token, !Task.isCancelled else { break }
-                    self.appendLog("État DockKit : \(event.state)")
+                    self.appendLog("DockKit 状态：\(event.state)")
                     if event.state == .docked, let newAccessory = event.accessory {
                         if self.accessory == newAccessory { self.handleRedock(); continue }
                         await self.detach()
@@ -413,19 +413,19 @@ final class DockKitModel: ObservableObject {
                               event.accessory == nil || event.accessory == self.accessory {
                         await self.detach()
                         guard self.epoch == token else { break }
-                        self.connectionMessage = "Osmo déconnecté"
+                        self.connectionMessage = "Osmo 已断开"
                     }
                 }
                 if self.epoch == token, !Task.isCancelled {
                     await self.detach()
-                    self.connectionMessage = "Écoute DockKit terminée ; relance la connexion"
+                    self.connectionMessage = "DockKit 监听结束，正在重新连接"
                 }
             } catch {
                 guard self.epoch == token, !Task.isCancelled else { return }
                 await self.detach()
                 guard self.epoch == token else { return }
-                self.connectionMessage = "Échec de la connexion DockKit"
-                self.appendLog("ÉCHEC écoute DockKit : \(error)")
+                self.connectionMessage = "DockKit 连接失败"
+                self.appendLog("失败：DockKit 监听出错 \(error)")
             }
     }
 
@@ -437,10 +437,10 @@ final class DockKitModel: ObservableObject {
         // somewhere else (18 Nov: every player « off the pitch » for 10 minutes after an NFC pairing).
         if pitchCalibration != nil || calibrationStep != .idle {
             clearCalibration()
-            pitchNotice = "Terrain effacé : l’app a été quittée. Refais-le si besoin."
+            pitchNotice = "已退出 App，球场标定已清除，需要时请重新标定。"
         }
         stopRecording(interrupted: true)
-        cancelFollowing(message: isFollowing ? "App interrompue ; relance le suivi" : followMessage)
+        cancelFollowing(message: isFollowing ? "App 被中断，请重新开始跟拍" : followMessage)
         freshnessTask?.cancel()
         freshnessTask = nil
         clearBallObservation()
@@ -460,8 +460,8 @@ final class DockKitModel: ObservableObject {
         controller?.close()
         accessory = nil
         accessoryName = nil
-        connectionMessage = "Session suspendue"
-        appendLog("App inactive ; commandes annulées et arrêt demandé.")
+        connectionMessage = "会话已暂停"
+        appendLog("App 未激活，已取消指令并请求停止。")
     }
 
     func reconnect() {
@@ -470,7 +470,7 @@ final class DockKitModel: ObservableObject {
     }
 
     func prepareManualControl() { cancelFollowing(); controller?.prepareManualControl() }
-    func stop(message: String = "Suivi arrêté") {
+    func stop(message: String = "跟拍已停止") {
         clearRemote()
         cancelFollowing(message: message)
         controller?.stop()
@@ -488,24 +488,24 @@ final class DockKitModel: ObservableObject {
         let recoverable: [MotorController.Status] = [.failed, .systemTracking, .unprepared]
         if isActive, accessory != nil, let controller, camera.isRunning, !isFollowing,
            !isChangingCamera, !camera.isSwitchingCamera, !camera.isZooming, recoverable.contains(motorStatus) {
-            appendLog("Suivre : reprise du contrôle moteur (état \(motorStatus.rawValue)).")
+            appendLog("跟拍：重新获取云台控制（状态 \(motorStatus.rawValue)）。")
             remotePause = nil
             controller.prepareManualControl()
             resumeRequestedAt = ProcessInfo.processInfo.systemUptime
-            followMessage = "Reprise du contrôle moteur…"
+            followMessage = "正在重新获取云台控制…"
             return nil
         }
-        return followStartBlocker ?? "réessaie"
+        return followStartBlocker ?? "请重试"
     }
 
     func startFollowing() {
         guard canFollow else {
-            followMessage = followStartBlocker ?? "Suivi déjà actif"
-            appendLog("Suivi non démarré : \(followMessage)")
+            followMessage = followStartBlocker ?? "跟拍已在进行"
+            appendLog("跟拍未开始：\(followMessage)")
             return
         }
         guard controller?.startFollowing() == true else {
-            followMessage = "Démarrage refusé ; réactive le contrôle manuel"
+            followMessage = "启动被拒绝，请重新开启手动控制"
             appendLog(followMessage)
             return
         }
@@ -513,7 +513,7 @@ final class DockKitModel: ObservableObject {
         logRecordingConfiguration()
         policy.reset()
         panLeash.reset()
-        appendLog(useHybrid ? "Suivi hybride démarré : ballon continu, relais joueurs et orientations." : "Suivi ballon démarré : visée au centre, accélération limitée, arrêt sur perte.")
+        appendLog(useHybrid ? "混合跟拍已开始：持续跟球，丢球时由球员位置和朝向接替。" : "跟球已开始：对准中心，限制加速度，丢球即停。")
         followTask = Task { [weak self] in
             while !Task.isCancelled {
                 guard let self, self.isFollowing, self.isActive, self.camera.isRunning else { return }
@@ -523,7 +523,7 @@ final class DockKitModel: ObservableObject {
         }
     }
 
-    private func cancelFollowing(message: String = "Suivi arrêté") {
+    private func cancelFollowing(message: String = "跟拍已停止") {
         followTask?.cancel()
         followTask = nil
         isFollowing = false
@@ -564,40 +564,40 @@ final class DockKitModel: ObservableObject {
                     following: isFollowing, maximumSpeed: speed))
             }
         }
-        let frequency = frame.analysesPerSecond.map { String(format: "%.1f analyses/s", $0) } ?? "Mesure des analyses…"
-        detectionPerformance = String(format: "%@ · analyse %.0f ms · retard %.0f ms", frequency, frame.latency * 1000, age * 1000)
-        let shutter = frame.captureTelemetry.exposureSeconds.map { String(format: " · exposition %.0f ms", $0 * 1000) } ?? ""
-        detectionDiagnostic = "Caméra" + shutter + " · images ignorées \(frame.captureTelemetry.droppedFrames)"
-        let score = frame.scoreDescription.map { "score ballon disponible \($0)" } ?? "aucun score ballon disponible"
-        detectionDiagnostic += "\n" + String(format: "%@ · %@\nImage %.0f × %.0f · rotation %d° · %@\nAnalyse %.0f ms · âge %.0f ms\n%d proposition(s) · %@ · seuil %.0f %%\nObjets proposés : %@",
+        let frequency = frame.analysesPerSecond.map { String(format: "每秒 %.1f 次分析", $0) } ?? "正在测量分析速度…"
+        detectionPerformance = String(format: "%@ · 分析 %.0f ms · 延迟 %.0f ms", frequency, frame.latency * 1000, age * 1000)
+        let shutter = frame.captureTelemetry.exposureSeconds.map { String(format: " · 曝光 %.0f ms", $0 * 1000) } ?? ""
+        detectionDiagnostic = "相机" + shutter + " · 丢弃帧 \(frame.captureTelemetry.droppedFrames)"
+        let score = frame.scoreDescription.map { "球分数 \($0)" } ?? "无球分数"
+        detectionDiagnostic += "\n" + String(format: "%@ · %@\n画面 %.0f × %.0f · 旋转 %d° · %@\n分析 %.0f ms · 时延 %.0f ms\n%d 个候选 · %@ · 阈值 %.0f %%\n候选物体：%@",
             frame.profile.title, frequency, frame.imageSize.width, frame.imageSize.height,
             frame.rotationAngle, frame.pixelFormatDescription, frame.latency * 1000, age * 1000, frame.candidateCount,
             score, confidenceThreshold * 100, frame.otherObjects.isEmpty ? "aucun" : frame.otherObjects)
         if useHybrid {
             if let people = frame.hybridPeople {
-                detectionDiagnostic += String(format: "\nJoueurs : %d · âge %.0f ms · %@",
-                    people.people.count, (now-people.timestamp)*1000, people.error ?? "analyse disponible")
-            } else { detectionDiagnostic += "\nJoueurs : analyse en attente" }
+                detectionDiagnostic += String(format: "\n球员：%d · 时延 %.0f ms · %@",
+                    people.people.count, (now-people.timestamp)*1000, people.error ?? "分析可用")
+            } else { detectionDiagnostic += "\n球员：等待分析" }
         }
         if now - lastDetectionLog >= 2 {
             lastDetectionLog = now
-            appendLog("Détection : \(detectionDiagnostic.replacingOccurrences(of: "\n", with: "; "))")
+            appendLog("识别：\(detectionDiagnostic.replacingOccurrences(of: "\n", with: "; "))")
         }
         if let error = frame.error {
             detectorReady = false
             clearBallObservation()
-            detectionPerformance = "Détecteur indisponible"
-            ballMessage = "Détecteur indisponible : \(error)"
-            if detectorError != error { appendLog("ÉCHEC détecteur : \(error)"); detectorError = error }
-            if isFollowing { stop(message: "Erreur du détecteur ; relance le suivi après résolution") }
+            detectionPerformance = "识别模型不可用"
+            ballMessage = "识别模型不可用：\(error)"
+            if detectorError != error { appendLog("失败：识别模型出错 \(error)"); detectorError = error }
+            if isFollowing { stop(message: "识别模型出错，解决后请重新开始跟拍") }
             return
         }
         detectorError = nil
         detectorReady = true
         guard age.isFinite, age >= 0, age <= policy.maximumAge else {
             clearBallObservation()
-            ballMessage = String(format: "Image non exploitable pour le suivi · âge %.0f ms", age * 1000)
-            detectionSummary = String(format: "%@ · image trop ancienne : %.0f ms", frame.profile.title, age * 1000)
+            ballMessage = String(format: "画面无法用于跟拍 · 时延 %.0f ms", age * 1000)
+            detectionSummary = String(format: "%@ · 画面太旧：%.0f ms", frame.profile.title, age * 1000)
             if isFollowing { followTick() }
             return
         }
@@ -616,7 +616,7 @@ final class DockKitModel: ObservableObject {
                 timestamp: frame.capturedAt, now: now,
                 imageAspectRatio: frame.imageSize.width / max(1, frame.imageSize.height))
             if let people = frame.hybridPeople {
-                hybridPerformance = people.error ?? String(format: "Joueurs/poses %.0f ms · âge %.0f ms",
+                hybridPerformance = people.error ?? String(format: "球员/姿态 %.0f ms · 时延 %.0f ms",
                     people.analysisMilliseconds, (now - people.timestamp) * 1000)
             }
             let zoomed = useAutoZoom ? updateAutoZoom(timestamp: frame.capturedAt) : nil
@@ -642,27 +642,27 @@ final class DockKitModel: ObservableObject {
             let accepted = tracked.detection
             latestTarget = BallTarget(x: tracked.x, y: tracked.y, confidence: accepted.confidence,
                                       timestamp: tracked.timestamp)
-            ballMotionDescription = String(format: "À l’écran, lissé : H %+.0f %%/s · V %+.0f %%/s",
+            ballMotionDescription = String(format: "画面速度（平滑）：水平 %+.0f %%/s · 垂直 %+.0f %%/s",
                                            tracked.velocityX * 100, tracked.velocityY * 100)
-            ballMessage = String(format: "Ballon suivi %.0f %% · analyse %.0f ms", accepted.confidence * 100, frame.latency * 1000)
+            ballMessage = String(format: "跟踪球 %.0f %% · 分析 %.0f ms", accepted.confidence * 100, frame.latency * 1000)
         } else {
             latestTarget = nil
-            ballMotionDescription = "Vitesse en attente d’une position confirmée"
+            ballMotionDescription = "等待确认球的位置后计算速度"
             switch observation.status {
-            case .rejected: ballMessage = "Saut incohérent ignoré ; position du ballon en attente"
-            case .confirming: ballMessage = "Confirmation du ballon sur plusieurs images…"
-            default: ballMessage = frame.box == nil ? "Aucun ballon proposé par le modèle" : "Aucune position confirmée au-dessus du seuil"
+            case .rejected: ballMessage = "忽略了不合理的跳变，等待球的位置"
+            case .confirming: ballMessage = "正在多帧确认球…"
+            default: ballMessage = frame.box == nil ? "模型没有识别到球" : "没有超过阈值的确认位置"
             }
         }
         let rawScore: String
-        if let raw = observation.rawDetection { rawScore = String(format: "Brut %.0f %%", raw.confidence * 100) }
-        else if observation.selectionLocation != nil { rawScore = "Cible choisie absente" }
-        else { rawScore = "Brut : aucun ballon" }
+        if let raw = observation.rawDetection { rawScore = String(format: "原始 %.0f %%", raw.confidence * 100) }
+        else if observation.selectionLocation != nil { rawScore = "选定目标不在画面中" }
+        else { rawScore = "原始：没有球" }
         let trackingStatus: String
-        if tracked != nil { trackingStatus = "suivi confirmé" }
-        else if observation.status == .rejected { trackingStatus = "saut rejeté" }
+        if tracked != nil { trackingStatus = "跟踪已确认" }
+        else if observation.status == .rejected { trackingStatus = "跳变已拒绝" }
         else if observation.status == .confirming { trackingStatus = "confirmation…" }
-        else { trackingStatus = "suivi en attente" }
+        else { trackingStatus = "等待跟踪" }
         detectionSummary = "\(frame.profile.title) · \(rawScore) · \(trackingStatus)"
         refreshAnticipatedTarget(now: now)
         if useHybrid, let decision = hybridDecision {
@@ -672,7 +672,7 @@ final class DockKitModel: ObservableObject {
                                  width: accepted.width, height: accepted.height)
                 ballConfidence = accepted.confidence
             }
-            detectionSummary = String(format: "%@ · continuité %.0f %% · ballon %.0f %%", decision.mode,
+            detectionSummary = String(format: "%@ · 连续性 %.0f %% · 球 %.0f %%", decision.mode,
                 decision.reliability * 100, decision.ballWeight * 100)
         }
         if autoHighlights, recordingState == .recording {
@@ -725,7 +725,7 @@ final class DockKitModel: ObservableObject {
         highlightCount = highlights.count
         recordingWriter?.append("highlight", at: timestamp, value: marker)
         writeHighlights()
-        appendLog(String(format: "À revoir : %@ à %.1f s", marker.label, marker.time))
+        appendLog(String(format: "回看标记：%@，第 %.1f 秒", marker.label, marker.time))
     }
 
     private func writeHighlights() {
@@ -743,11 +743,11 @@ final class DockKitModel: ObservableObject {
         case .right: rightYawLimit = position.yaw
         case .low: lowPitchLimit = position.pitch
         }
-        appendLog(String(format: "Limite d’angle : %@ à %.1f°", side == .left ? "gauche" : side == .right ? "droite" : "basse",
+        appendLog(String(format: "角度限位：%@ 设为 %.1f°", side == .left ? "gauche" : side == .right ? "droite" : "basse",
                          (side == .low ? position.pitch : position.yaw) * 180 / .pi))
     }
 
-    func clearAngleLimits(reason: String = "Limites d’angle effacées.") {
+    func clearAngleLimits(reason: String = "角度限位已清除。") {
         let had = leftYawLimit != nil || rightYawLimit != nil || lowPitchLimit != nil
         leftYawLimit = nil; rightYawLimit = nil; lowPitchLimit = nil
         if had { appendLog(reason) }
@@ -789,7 +789,7 @@ final class DockKitModel: ObservableObject {
         let limited = panLeash.limit(azimuthRate: rate, azimuth: axis.azimuth, ballDriving: ballDriving, now: now)
         if abs(limited) < abs(rate) - 1e-6, now - lastLeashLog >= 3, let range = panLeash.range(now: now) {
             lastLeashLog = now
-            appendLog(String(format: "Panoramique joueurs retenu à %.0f° du dernier ballon.", range * 180 / .pi))
+            appendLog(String(format: "按球员转动被限制在距最后一次看到球 %.0f° 以内。", range * 180 / .pi))
         }
         return -yawSign * limited
     }
@@ -830,17 +830,17 @@ final class DockKitModel: ObservableObject {
         proposalBoxes = []
         selectionLocation = nil
         observation.reset()
-        detectionSummary = "Détecteur en attente"
+        detectionSummary = "识别模型等待中"
         ballTrail = []
-        ballMotionDescription = "Vitesse apparente en attente"
+        ballMotionDescription = "等待画面速度数据"
         if cameraDriver != .none { cameraDriver = .none }
     }
 
     private func resetDetectionMetrics() {
         lastAnalysisArrival = nil
         lastDetectionTime = nil
-        detectionPerformance = "Mesure des analyses…"
-        detectionDiagnostic = "En attente de la première analyse"
+        detectionPerformance = "正在测量分析速度…"
+        detectionDiagnostic = "等待第一次分析"
     }
 
     // Expire the overlay even when motor following is stopped or capture stalls.
@@ -850,16 +850,16 @@ final class DockKitModel: ObservableObject {
         if !useHybrid { publishRawDetection() }
         if let time = lastDetectionTime, now - time > policy.maximumAge {
             clearBallObservation()
-            ballMessage = "Détection interrompue ; nouvelle image en attente"
+            ballMessage = "识别中断，等待新画面"
         }
         if !useHybrid && ballTrail != observation.points { ballTrail = observation.points }
         if let target = latestTarget, now - target.timestamp > policy.maximumAge {
             clearBallObservation()
-            ballMessage = "Détection interrompue ; nouvelle image en attente"
+            ballMessage = "识别中断，等待新画面"
         }
         refreshAnticipatedTarget(now: now)
         if let arrival = lastAnalysisArrival, now - arrival > 1 {
-            detectionPerformance = "Analyses interrompues"
+            detectionPerformance = "分析已中断"
         }
     }
 
@@ -870,7 +870,7 @@ final class DockKitModel: ObservableObject {
         latestTarget = nil; latestTrackedBall = nil; anticipatedTarget = nil
         ballTrail = []; policy.reset()
         publishRawDetection()
-        detectionSummary = "Ballon choisi · confirmation en attente"
+        detectionSummary = "已选定球 · 等待确认"
         if isFollowing { followTick() }
     }
 
@@ -883,28 +883,28 @@ final class DockKitModel: ObservableObject {
     func setDetectorProfile(_ profile: BallDetectorProfile) {
         camera.setDetectorProfile(profile)
         UserDefaults.standard.set(profile.rawValue, forKey: "pitchlens.detectorProfile")
-        appendLog("Modèle : \(profile.title) · \(profile.description)")
+        appendLog("模型：\(profile.title) · \(profile.description)")
         logRecordingConfiguration()
     }
 
     func setCameraFacing(_ facing: CameraFacing) async {
-        guard !isRecordingMatch else { recordingMessage = "Arrête la vidéo pour changer de caméra."; return }
+        guard !isRecordingMatch else { recordingMessage = "请先停止录像再切换摄像头。"; return }
         guard facing != camera.facing, !isChangingCamera, !camera.isSwitchingCamera else { return }
         isChangingCamera = true
         defer { isChangingCamera = false }
-        stop(message: "Caméra modifiée ; relance le suivi")
+        stop(message: "摄像头已更改，请重新开始跟拍")
         autoZoomBase = nil
         await controller?.waitUntilIdle()
         guard isActive else { return }
         await camera.setFacing(facing)
-        appendLog("Caméra : \(camera.facing.title)")
+        appendLog("摄像头：\(camera.facing.title)")
     }
 
     func startRecording() {
         guard canRecord else { return }
         recordingState = .starting
         recordingDuration = 0
-        recordingMessage = "Préparation de l’enregistrement…"
+        recordingMessage = "正在准备录制…"
         recordingInterrupted = false
         recordingStartPTS = nil
         recordingHasAudio = false
@@ -932,7 +932,7 @@ final class DockKitModel: ObservableObject {
                 }
                 let initial = MatchRecording(id: id, startedAt: self.recordingStartedAt, durationSeconds: 0,
                     directory: directory, hasAudio: false, interrupted: true,
-                    error: "Enregistrement interrompu avant finalisation ; le fichier peut être partiel.",
+                    error: "录制在完成前中断，文件可能不完整。",
             sessionLabel: self.recordingSessionLabel)
                 try self.writeRecordingReport(initial, logs: MatchLogSummary(writtenEvents: 0, droppedEvents: 0, error: nil))
                 let delegate = MovieRecordingDelegate(onStart: { [weak self] pts in
@@ -946,8 +946,8 @@ final class DockKitModel: ObservableObject {
                         self.writeRecoveryReport(id: id)
                         if self.recordingState == .stopping { self.camera.stopMovie(); return }
                         self.recordingState = .recording
-                        self.recordingMessage = "Enregistrement en cours"
-                        self.appendLog("Vidéo démarrée ; horodatage initial \(pts.map { String(format: "%.6f", $0) } ?? "absent").")
+                        self.recordingMessage = "正在录制"
+                        self.appendLog("视频已开始，初始时间戳 \(pts.map { String(format: "%.6f", $0) } ?? "无")。")
                         self.recordingTimer = Task { [weak self] in
                             while !Task.isCancelled {
                                 guard let self, self.recordingState == .recording,
@@ -976,10 +976,10 @@ final class DockKitModel: ObservableObject {
         guard isRecordingMatch else { return }
         recordingInterrupted = recordingInterrupted || interrupted
         recordingState = .stopping
-        recordingMessage = "Enregistrement de la vidéo…"
+        recordingMessage = "正在保存视频…"
         recordingTimer?.cancel()
         if recordingBackgroundTask == .invalid {
-            recordingBackgroundTask = UIApplication.shared.beginBackgroundTask(withName: "Finaliser le match") { [weak self] in
+            recordingBackgroundTask = UIApplication.shared.beginBackgroundTask(withName: "完成比赛录制") { [weak self] in
                 Task { @MainActor [weak self] in self?.camera.stopMovie() }
             }
         }
@@ -1019,7 +1019,7 @@ final class DockKitModel: ObservableObject {
         session = setup
         let ultraWide = setup.prefersUltraWide
         Task { await camera.setUltraWide(ultraWide) }
-        if ultraWide { appendLog("Session : objectif ultra grand-angle (×0,5) demandé.") }
+        if ultraWide { appendLog("会话：已请求超广角镜头（0.5x）。") }
         if let preset = setup.preset {
             let backup = PresetBackup(useHybrid: useHybrid, stayWithGroup: hybridStayWithGroup,
                 presetHybrid: preset.useHybrid, presetStayWithGroup: preset.stayWithGroup)
@@ -1027,7 +1027,7 @@ final class DockKitModel: ObservableObject {
             useHybrid = preset.useHybrid
             hybridStayWithGroup = preset.stayWithGroup
         }
-        appendLog("Session : \(setup.summary)\(setup.preset.map { " · hybride \($0.useHybrid ? "oui" : "non"), rester avec le groupe \($0.stayWithGroup ? "oui" : "non")" } ?? " · réglages inchangés")")
+        appendLog("会话：\(setup.summary)\(setup.preset.map { " · 混合模式 \($0.useHybrid ? "是" : "否")，跟住人群 \($0.stayWithGroup ? "是" : "否")" } ?? " · 设置未变")")
         logRecordingConfiguration()
     }
 
@@ -1040,7 +1040,7 @@ final class DockKitModel: ObservableObject {
             UserDefaults.standard.removeObject(forKey: Self.presetBackupKey)
             if useHybrid == backup.presetHybrid { useHybrid = backup.useHybrid }
             if hybridStayWithGroup == backup.presetStayWithGroup { hybridStayWithGroup = backup.stayWithGroup }
-            appendLog("Fin de session : réglages avancés rétablis.")
+            appendLog("会话结束：已恢复高级设置。")
         }
         if session != nil { session = nil; logRecordingConfiguration() }
     }
@@ -1074,7 +1074,7 @@ final class DockKitModel: ObservableObject {
         guard recordingID == id, let directory = recordingDirectory else { return }
         let recoverable = MatchRecording(id: id, startedAt: recordingStartedAt, durationSeconds: recordingDuration,
             directory: directory, hasAudio: recordingHasAudio, interrupted: true,
-            error: "Enregistrement interrompu avant finalisation ; le fichier peut être partiel.",
+            error: "录制在完成前中断，文件可能不完整。",
             sessionLabel: recordingSessionLabel)
         try? writeRecordingReport(recoverable, logs: MatchLogSummary(writtenEvents: 0, droppedEvents: 0, error: nil))
     }
@@ -1101,7 +1101,7 @@ final class DockKitModel: ObservableObject {
         recordingID = nil
         recordingState = .stopping
         recordingTimer?.cancel(); recordingTimer = nil
-        appendLog(error.map { "Fin vidéo : \($0)" } ?? "Vidéo arrêtée.")
+        appendLog(error.map { "视频结束：\($0)" } ?? "视频已停止。")
         writeHighlights()
         let summary = await recordingWriter?.finish() ?? MatchLogSummary(writtenEvents: 0, droppedEvents: 0, error: nil)
         recordingWriter = nil
@@ -1117,10 +1117,10 @@ final class DockKitModel: ObservableObject {
             do {
                 try writeRecordingReport(recording, logs: summary)
                 recordings = MatchRecording.stored()
-                recordingMessage = successful ? "Vidéo et logs enregistrés\(recording.hasAudio ? " avec son" : " sans son")."
-                    : "Enregistrement interrompu : \(error ?? "consulte les logs"). Fichiers conservés."
-                if let error = summary.error { recordingMessage += " Logs incomplets : \(error)" }
-            } catch { recordingMessage = "Vidéo conservée ; journal final incomplet : \(error.localizedDescription)" }
+                recordingMessage = successful ? "视频和日志已保存\(recording.hasAudio ? "（有声音）" : "（无声音）")。"
+                    : "录制中断：\(error ?? "请查看日志")。文件已保留。"
+                if let error = summary.error { recordingMessage += " 日志不完整：\(error)" }
+            } catch { recordingMessage = "视频已保留，最终日志不完整：\(error.localizedDescription)" }
         }
         recordingDirectory = nil
         recordingState = .idle
@@ -1134,17 +1134,17 @@ final class DockKitModel: ObservableObject {
         guard !isCapturing, !isRecordingMatch else { return }
         stop()
         isCapturing = true
-        captureMessage = "Capture de l’image analysée…"
+        captureMessage = "正在截取分析画面…"
         defer { isCapturing = false }
         do {
             let snapshot = try await camera.captureDiagnosticFrame()
             diagnosticSnapshot = snapshot
             diagnosticImage = UIImage(contentsOfFile: snapshot.imageURL.path)
-            captureMessage = "Capture enregistrée ; image et résultats pris au même instant."
+            captureMessage = "截图已保存，画面和分析结果来自同一时刻。"
             appendLog("Capture diagnostic : \(snapshot.frame.profile.title), angle \(snapshot.frame.rotationAngle)°, score \(snapshot.frame.confidence), fichier \(snapshot.imageURL.lastPathComponent).")
         } catch {
             captureMessage = error.localizedDescription
-            appendLog("ÉCHEC capture diagnostic : \(error)")
+            appendLog("失败：诊断截图出错 \(error)")
         }
     }
 
@@ -1161,7 +1161,7 @@ final class DockKitModel: ObservableObject {
             latestTarget = nil
             latestTrackedBall = nil
             anticipatedTarget = nil
-            if let time = lastDetectionTime, now - time > policy.maximumAge { ballMessage = "Détection interrompue ; vitesse nulle" }
+            if let time = lastDetectionTime, now - time > policy.maximumAge { ballMessage = "识别中断，速度归零" }
         }
         let target = useHybrid ? hybridTarget : (fresh ? controlTarget(now: now) : nil)
         let velocity = limitedVelocity(policy.velocity(for: target, now: now))
@@ -1175,14 +1175,14 @@ final class DockKitModel: ObservableObject {
             abs($0.x - 0.5) <= tolerance && abs($0.y - 0.5) <= tolerance
         } ?? false
         if useHybrid {
-            followMessage = fresh ? (hybridDecision?.mode ?? "Suivi hybride") : "Aucun indice récent ; mouvement arrêté"
+            followMessage = fresh ? (hybridDecision?.mode ?? "混合跟拍") : "近期没有线索，停止转动"
         } else if !fresh {
-            followMessage = "Ballon perdu ; mouvement arrêté"
+            followMessage = "丢球，停止转动"
         } else {
-            followMessage = centered ? "Ballon centré" : (anticipateBall ? "Recentrage avec anticipation" : "Recentrage lissé du ballon")
+            followMessage = centered ? "球已居中" : (anticipateBall ? "预判后重新居中" : "平滑地把球居中")
         }
         if controller?.updateFollowingVelocity(velocity) != true {
-            cancelFollowing(message: "Commande refusée ; réactive le contrôle manuel")
+            cancelFollowing(message: "指令被拒绝，请重新开启手动控制")
             appendLog(followMessage)
         }
     }
@@ -1192,7 +1192,7 @@ final class DockKitModel: ObservableObject {
         if state == .began {
             // 18 Nov 2026: a pinch at 14:03 stopped following for 2 min 20 s. It now resumes after the gesture.
             resumeAfterZoom = isFollowing || resumeRequestedAt != nil
-            stop(message: resumeAfterZoom ? "Zoom manuel ; le suivi reprend après le geste" : "Zoom manuel")
+            stop(message: resumeAfterZoom ? "手动变焦中，手势结束后恢复跟拍" : "手动变焦")
             clearBallObservation(); detectorReady = false
             camera.beginZoom()
         }
@@ -1204,7 +1204,7 @@ final class DockKitModel: ObservableObject {
                 self.clearBallObservation(); self.detectorReady = false
                 // The pinch overrides automatic zoom; its result is the new wide base.
                 self.autoZoomBase = nil
-                self.appendLog(String(format: "Zoom manuel ×%.2f ; nouvelle analyse en attente.",actual))
+                self.appendLog(String(format: "手动变焦 %.2fx，等待新的分析。",actual))
                 if self.resumeAfterZoom {
                     self.resumeAfterZoom = false
                     self.resumeRequestedAt = ProcessInfo.processInfo.systemUptime
@@ -1230,28 +1230,28 @@ final class DockKitModel: ObservableObject {
     }
 
     var diagnosticText: String {
-        let header = "PitchLens DockKit\niOS: \(Self.osVersion)\nAccessoire: \(accessoryName ?? "absent")\nMatériel: \(hardware)\nFirmware: \(firmware)\nLimites: \(limitsDescription)\nTélémétrie: \(telemetry)\nDétection: \(ballMessage)\nSuivi: \(followMessage)\nTolérance au centre: \(deadZone), seuil: \(confidenceThreshold), vitesse: \(speed)\n"
+        let header = "PitchLens DockKit\niOS: \(Self.osVersion)\n云台：\(accessoryName ?? "无")\n硬件：\(hardware)\n固件：\(firmware)\n限位：\(limitsDescription)\n遥测：\(telemetry)\n识别：\(ballMessage)\n跟拍：\(followMessage)\n中心容差：\(deadZone)，阈值：\(confidenceThreshold)，速度：\(speed)\n"
         return header + logs.map { "\($0.date.formatted(date: .omitted, time: .standard)) \($0.message)" }.joined(separator: "\n")
     }
 
     private func attach(_ accessory: DockAccessory) {
         self.accessory = accessory
         accessoryName = accessory.identifier.name
-        hardware = accessory.hardwareModel ?? "Non communiqué"
-        firmware = accessory.firmwareVersion ?? "Non communiqué"
-        connectionMessage = "Osmo connecté"
+        hardware = accessory.hardwareModel ?? "未提供"
+        firmware = accessory.firmwareVersion ?? "未提供"
+        connectionMessage = "Osmo 已连接"
         standPosition = nil
-        clearAngleLimits(reason: "Nouvelle connexion : limites d’angle effacées, à redéfinir.")
-        appendLog(String(format: "Connecté après %.1f s d’écoute : ", ProcessInfo.processInfo.systemUptime - listenStartedAt)
-                  + "\(accessory.identifier.name), modèle \(hardware), firmware \(firmware).")
+        clearAngleLimits(reason: "新连接：角度限位已清除，需要重新设置。")
+        appendLog(String(format: "监听 %.1f 秒后连接成功：", ProcessInfo.processInfo.systemUptime - listenStartedAt)
+                  + "\(accessory.identifier.name)，型号 \(hardware)，固件 \(firmware)。")
         triggerWatchEnabled = true
         do {
             let limits = try accessory.limits
             limitsDescription = "pitch: \(String(describing: limits.pitch)); yaw: \(String(describing: limits.yaw))"
-            appendLog("Limites annoncées : \(limitsDescription)")
+            appendLog("云台报告的限位：\(limitsDescription)")
         } catch {
-            limitsDescription = "Non disponibles"
-            appendLog("Lecture des limites impossible : \(error)")
+            limitsDescription = "不可用"
+            appendLog("无法读取限位：\(error)")
         }
         let newController = MotorController(transport: DockKitTransport(accessory: accessory))
         let connectionEpoch = epoch
@@ -1264,9 +1264,9 @@ final class DockKitModel: ObservableObject {
                     self.remotePause = .recovery
                     self.remotePauseSince = ProcessInfo.processInfo.systemUptime
                 }
-                self.cancelFollowing(message: "Erreur DockKit ; consulte le journal")
+                self.cancelFollowing(message: "DockKit 出错，请查看日志")
             } else if status == .closed {
-                self.cancelFollowing(message: self.isFollowing ? "Commandes suspendues ; relance le suivi" : self.followMessage)
+                self.cancelFollowing(message: self.isFollowing ? "指令已暂停，请重新开始跟拍" : self.followMessage)
             }
         }
         newController.onLog = { [weak self] message in self?.appendLog(message) }
@@ -1277,7 +1277,7 @@ final class DockKitModel: ObservableObject {
 
     private func detach() async {
         clearRemote()
-        cancelFollowing(message: isFollowing ? "Osmo déconnecté ; relance le suivi" : followMessage)
+        cancelFollowing(message: isFollowing ? "Osmo 已断开，请重新开始跟拍" : followMessage)
         clearBallObservation()
         telemetryTask?.cancel()
         telemetryTask = nil
@@ -1288,16 +1288,16 @@ final class DockKitModel: ObservableObject {
         accessory = nil
         accessoryName = nil
         motorStatus = .unprepared
-        telemetry = "Aucune télémétrie reçue"
+        telemetry = "未收到遥测数据"
         standPosition = nil
-        clearAngleLimits(reason: "Osmo déconnecté : limites d’angle effacées.")
+        clearAngleLimits(reason: "Osmo 已断开：角度限位已清除。")
         await previous?.waitUntilIdle()
         // A foreground transition may have already replaced this controller.
         if controller === previous { controller = nil }
     }
 
     private func observeMotion(_ accessory: DockAccessory, token: UUID) {
-        telemetry = "En attente de la télémétrie"
+        telemetry = "等待遥测数据"
         telemetryTask = Task { [weak self] in
             do {
                 var lastLog = Date.distantPast
@@ -1312,19 +1312,19 @@ final class DockKitModel: ObservableObject {
                         self.motionHistory.append((now, position.x, position.y))
                         self.motionHistory.removeAll { now - $0.time > 3 }
                     }
-                    self.telemetry = String(format: "Angles : pitch %.1f° / yaw %.1f°\nVitesses : pitch %.3f / yaw %.3f rad/s",
+                    self.telemetry = String(format: "角度：俯仰 %.1f° / 偏航 %.1f°\n速度：俯仰 %.3f / 偏航 %.3f rad/s",
                                             position.x * 180 / .pi, position.y * 180 / .pi, velocity.x, velocity.y)
-                    if let error = state.error { self.appendLog("Erreur télémétrie : \(error)") }
+                    if let error = state.error { self.appendLog("遥测出错：\(error)") }
                     if Date().timeIntervalSince(lastLog) >= 1 {
-                        self.appendLog("Télémétrie : \(self.telemetry.replacingOccurrences(of: "\n", with: "; "))")
+                        self.appendLog("遥测：\(self.telemetry.replacingOccurrences(of: "\n", with: "; "))")
                         lastLog = Date()
                     }
                 }
             } catch {
                 guard let self, self.epoch == token, self.accessory == accessory,
                       !Task.isCancelled else { return }
-                self.telemetry = "Télémétrie indisponible sur cet accessoire"
-                self.appendLog("ÉCHEC télémétrie : \(error)")
+                self.telemetry = "此云台不支持遥测"
+                self.appendLog("失败：遥测出错 \(error)")
             }
         }
     }
@@ -1334,11 +1334,11 @@ final class DockKitModel: ObservableObject {
             do {
                 for await event in try accessory.accessoryEvents {
                     guard let self, self.epoch == token, self.accessory == accessory, !Task.isCancelled else { break }
-                    self.appendLog("Événement Osmo : \(event)")
+                    self.appendLog("Osmo 事件：\(event)")
                 }
             } catch {
                 guard let self, self.epoch == token, !Task.isCancelled else { return }
-                self.appendLog("Événements Osmo indisponibles : \(error)")
+                self.appendLog("无法获取 Osmo 事件：\(error)")
             }
         }
     }
@@ -1352,7 +1352,7 @@ final class DockKitModel: ObservableObject {
     /// The Osmo announced itself again while attached: commands usually fail until it does it once
     /// more, so a pending retry runs now and a failed motor is taken back.
     private func handleRedock() {
-        appendLog("Osmo ré-annoncé par DockKit ; reprise du contrôle.")
+        appendLog("DockKit 重新发现 Osmo，重新获取控制。")
         guard let controller else { return }
         if remotePause == .recovery { remotePauseSince = -Double.infinity }
         else if motorStatus == .failed || motorStatus == .unprepared, resumeRequestedAt == nil {
@@ -1387,7 +1387,7 @@ final class DockKitModel: ObservableObject {
             let commanded = commandHistory.filter { $0.time >= now - 0.6 }.reduce(0) { $0 + $1.speed * 0.1 }
             if travel - commanded > 8 * .pi / 180 {
                 lastDriftLog = now
-                appendLog(String(format: "Écart moteur : %.1f° parcourus pour %.1f° commandés en 0,6 s.",
+                appendLog(String(format: "云台偏差：实际转了 %.1f°，指令要求 %.1f°（0.6 秒内）。",
                                  travel * 180 / .pi, commanded * 180 / .pi))
             }
         }
@@ -1397,9 +1397,9 @@ final class DockKitModel: ObservableObject {
         if remotePause == .recovery, now - remotePauseSince >= min(3, Double(max(1, recoveryAttempts))) {
             remotePause = nil
             recoveryAttempts += 1
-            appendLog(recoveryAttempts == 1 ? "Erreur DockKit pendant le suivi : reprise du contrôle et du suivi."
-                                            : "Osmo pas encore prêt : nouvel essai \(recoveryAttempts).")
-            followMessage = "Osmo en reconnexion ; le suivi reprend tout seul"
+            appendLog(recoveryAttempts == 1 ? "跟拍中 DockKit 出错：正在重新获取控制并恢复跟拍。"
+                                            : "Osmo 还没准备好：第 \(recoveryAttempts) 次重试。")
+            followMessage = "Osmo 正在重连，跟拍会自动恢复"
             controller.prepareManualControl()
             resumeRequestedAt = now
         }
@@ -1421,7 +1421,7 @@ final class DockKitModel: ObservableObject {
                 startFollowing()
             } else if now - requested > 5 {
                 resumeRequestedAt = nil
-                followMessage = "Reprise impossible : \(followStartBlocker ?? "état moteur") ; touche Suivre"
+                followMessage = "无法恢复：\(followStartBlocker ?? "云台状态") ；请点「跟拍」"
                 appendLog(followMessage)
             }
         }
@@ -1466,20 +1466,20 @@ extension DockKitModel {
 
     func beginCalibration() {
         guard canCalibrate else {
-            calibrationMessage = "Calibrage indisponible : caméra arrière et capteurs de mouvement nécessaires."
+            calibrationMessage = "无法标定：需要后置摄像头和运动传感器。"
             return
         }
-        if isFollowing { stop(message: "Calibrage en cours") }
+        if isFollowing { stop(message: "正在标定") }
         calibrationRays = []
         pendingCalibration = nil
         pitchRevealStart = nil
         pitchNotice = nil
         calibrationStep = .leftGoal
         calibrationMessage = calibratesBehindGoal
-            ? "La cage devant toi : au milieu, entre les deux poteaux, là où elle touche le sol. Ne bouge pas de ta place."
-            : "Au milieu, entre les deux poteaux, là où la cage touche le sol. Ne bouge pas de ta place."
+            ? "你面前的球门：点两根门柱之间的中点、球门接触地面的位置。不要移动位置。"
+            : "点两根门柱之间的中点、球门接触地面的位置。不要移动位置。"
         startPitchLines()
-        appendLog(calibratesBehindGoal ? "Calibrage du terrain commencé (derrière un but)." : "Calibrage du terrain commencé.")
+        appendLog(calibratesBehindGoal ? "开始标定球场（球门后机位）。" : "开始标定球场。")
     }
 
     /// From the home screen: the camera may still be starting, so wait for it (5 s at most).
@@ -1506,20 +1506,20 @@ extension DockKitModel {
 
     private func markCalibrationPoint(_ point: CGPoint) {
         guard let pose = cameraPose() else {
-            calibrationMessage = "Orientation du téléphone inconnue ; réessaie dans un instant."
+            calibrationMessage = "手机方向未知，请稍后再试。"
             return
         }
         let ray = pose.ray(HybridVector(Double(point.x), Double(point.y)))
         guard PitchCalibration.ground(ray) != nil else {
-            calibrationMessage = "Ce point est au-dessus de l’horizon : touche le sol."
+            calibrationMessage = "这个点在地平线以上，请点地面。"
             return
         }
         calibrationRays.append(ray)
         if calibrationRays.count == 1 {
             calibrationStep = .rightGoal
             calibrationMessage = calibratesBehindGoal
-                ? "Ta cage notée. Vise la cage d’en face, au milieu, au pied, sans changer de place (zoome si besoin)."
-                : "Cage de gauche notée. Tourne-toi vers l’autre cage sans changer de place."
+                ? "已记录你这边的球门。原地对准对面球门，点它底部的中点（需要时可以放大）。"
+                : "已记录左边球门。原地转向另一个球门。"
         } else { finishMarks() }
     }
 
@@ -1530,9 +1530,9 @@ extension DockKitModel {
             calibrationRays = []
             calibrationStep = .leftGoal
             calibrationMessage = halfMode
-                ? "Terrain impossible avec ces deux points ; recommence par ta cage."
-                : "Terrain impossible avec ces deux points ; recommence par la cage de gauche."
-            appendLog("Calibrage du terrain refusé : points incohérents.")
+                ? "这两个点无法构成球场，请从你这边的球门重新开始。"
+                : "这两个点无法构成球场，请从左边球门重新开始。"
+            appendLog("球场标定失败：两个点不一致。")
             return
         }
         // The model follows the goals' directions, not the menu: behind a goal or on a touchline.
@@ -1541,12 +1541,12 @@ extension DockKitModel {
         pitchRevealStart = ProcessInfo.processInfo.systemUptime
         calibrationStep = .review
         calibrationMessage = behindGoal
-            ? "Largeur estimée d’après la longueur : vérifie les lignes de côté, puis valide."
-            : (halfMode ? "Caméra sur le côté : largeur mesurée depuis ta place. Vérifie les lignes, puis valide."
-                        : "Tourne le téléphone pour voir tout le terrain, puis valide.")
+            ? "宽度是按长度估算的：请检查边线，然后确认。"
+            : (halfMode ? "相机在边线：宽度根据你的位置测得。检查线条后确认。"
+                        : "转动手机看到整个球场后确认。")
         let (length, width) = behindGoal ? (2 * pitch.halfWidth, 2 * pitch.halfLength) : (2 * pitch.halfLength, 2 * pitch.halfWidth)
-        appendLog(String(format: "Calibrage proposé (%@) : longueur %.1f, largeur %.1f (en hauteurs de caméra), buts dans l’ordre %@.",
-                         behindGoal ? "derrière un but" : "depuis une ligne de touche", length, width, pitch.goalsInOrder ? "oui" : "non"))
+        appendLog(String(format: "标定结果（%@）：长 %.1f，宽 %.1f（以相机高度为单位），球门顺序 %@。",
+                         behindGoal ? "球门后" : "边线", length, width, pitch.goalsInOrder ? "oui" : "non"))
         refreshPitchLines()
     }
 
@@ -1561,7 +1561,7 @@ extension DockKitModel {
         nearlyEmptyPitchWindows = 0
         pitchNotice = nil
         recordingWriter?.append("pitchCalibration", at: ProcessInfo.processInfo.systemUptime, value: pitch)
-        appendLog("Calibrage validé : joueurs hors du terrain ignorés, pas de panoramique au-delà des buts.")
+        appendLog("标定已确认：忽略场外人员，镜头不会转过球门。")
         refreshPitchLines()
     }
 
@@ -1588,7 +1588,7 @@ extension DockKitModel {
         pitchFilterSuspended = false
         nearlyEmptyPitchWindows = 0
         stopPitchLines()
-        if had { appendLog("Calibrage du terrain effacé.") }
+        if had { appendLog("球场标定已清除。") }
     }
 
     private func startPitchLines() {
@@ -1671,7 +1671,7 @@ extension DockKitModel {
         if now - lastPitchFilterLog >= 5 {
             lastPitchFilterLog = now
             if pitchFilterCounts.kept + pitchFilterCounts.removed > 0 {
-                appendLog("Terrain : \(pitchFilterCounts.removed) détection(s) de personnes hors terrain ignorée(s), \(pitchFilterCounts.kept) gardée(s) (5 s).")
+                appendLog("球场：忽略场外人员 \(pitchFilterCounts.removed) 次，保留 \(pitchFilterCounts.kept) 次（5 秒内）。")
                 recordingWriter?.append("pitchFilter", at: snapshot.timestamp,
                     value: ["kept": pitchFilterCounts.kept, "removed": pitchFilterCounts.removed])
             }
@@ -1681,8 +1681,8 @@ extension DockKitModel {
             nearlyEmptyPitchWindows = total >= 60 && pitchFilterCounts.kept * 10 < total ? nearlyEmptyPitchWindows + 1 : 0
             if nearlyEmptyPitchWindows >= 2 {
                 pitchFilterSuspended = true
-                pitchNotice = "Terrain ignoré : il écartait presque tous les joueurs. Refais-le ou efface-le."
-                appendLog("Terrain ignoré : moins de 10 % des personnes gardées pendant 10 s ; filtre suspendu.")
+                pitchNotice = "已停用球场标定：它把几乎所有球员都排除了。请重新标定或清除。"
+                appendLog("已停用球场标定：10 秒内保留的人不到 10%，过滤暂停。")
             }
             pitchFilterCounts = (0, 0)
         }
