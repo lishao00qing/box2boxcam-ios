@@ -9,7 +9,8 @@ mkdir -p "$models"
 
 python3 -m venv "$venv"
 # Versions known to export correctly (newer torch breaks coremltools 9.0).
-"$venv/bin/pip" install --quiet huggingface_hub "torch==2.7.1" "torchvision==0.22.1" "ultralytics==8.4.153" "coremltools==9.0"
+# numpy 2.4 turns coremltools 9.0's array-to-scalar cast into a TypeError; ultralytics caps numpy at 2.3.5.
+"$venv/bin/pip" install --quiet huggingface_hub "numpy==2.3.5" "torch==2.7.1" "torchvision==0.22.1" "ultralytics==8.4.153" "coremltools==9.0"
 
 "$venv/bin/python" - "$models" <<'PY'
 import shutil, sys
