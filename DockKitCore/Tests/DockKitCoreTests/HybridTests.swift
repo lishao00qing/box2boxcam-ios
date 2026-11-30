@@ -63,7 +63,7 @@ func checkHybridExitSide() async throws {
     for i in 0..<12 { _ = tick(&policy, [ball(0.68 + Double(i) * 0.02)], Double(i) / 10) }
     var result: HybridDecision?
     for i in 12..<18 { result = tick(&policy, [], Double(i) / 10) }
-    try expectTrue(result!.mode.contains("sortie"))
+    try expectTrue(result!.mode.contains("出画"))
     try expectTrue(result!.target!.x > 0.85)
 }
 func checkHybridFieldAndAirborne() async throws {
