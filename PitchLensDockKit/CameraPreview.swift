@@ -1,6 +1,9 @@
 import AVFoundation
 import SwiftUI
 import UIKit
+import os
+
+private let previewLogger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "PitchLens", category: "Preview")
 
 /// One accent (warm yellow, legible on sunlit grass) plus white; dark halos keep strokes readable.
 enum OverlayStyle {
@@ -261,7 +264,12 @@ final class PreviewView: UIView {
         let now = ProcessInfo.processInfo.systemUptime
         guard now-lastDiagnosticUpdate >= 2 else { return }
         lastDiagnosticUpdate = now
-        print("[PitchLens aperçu] \(scoredProposals.count) proposition(s) · boîte \(ballBox != nil) · score \(ballConfidence ?? 0) · \(hybrid?.people.count ?? 0) joueur(s) · boîtes activées \(showDetections)")
+        let proposals = scoredProposals.count
+        let hasBox = ballBox != nil
+        let score = ballConfidence ?? 0
+        let players = hybrid?.people.count ?? 0
+        let boxesShown = showDetections
+        previewLogger.debug("候选 \(proposals, privacy: .public) 个 · 球框 \(hasBox, privacy: .public) · 置信度 \(score, privacy: .public) · 球员 \(players, privacy: .public) 人 · 显示检测框 \(boxesShown, privacy: .public)")
         #endif
     }
 

@@ -235,7 +235,7 @@ public final class MotorController {
                 }
             } catch {
                 let nsError = error as NSError
-                onLog?("ÉCHEC \(nsError.domain) [\(nsError.code)] : \(error)")
+                onLog?("指令失败 \(nsError.domain) [\(nsError.code)]：\(error)")
                 // A failed motion call can still have reached the hardware.
                 let wasMotion: Bool
                 switch operation {
@@ -244,7 +244,7 @@ public final class MotorController {
                 }
                 if wasMotion {
                     do { try await send(.zero) }
-                    catch { onLog?("ÉCHEC de l'arrêt après erreur : \(error)") }
+                    catch { onLog?("出错后停止云台失败：\(error)") }
                 }
                 if token == generation {
                     commandLease?.cancel()

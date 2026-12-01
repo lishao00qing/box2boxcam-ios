@@ -1,13 +1,36 @@
 name: Build iOS IPA (Unsigned)
 
 # 云端编译 box2boxcam iOS App，产出未签名 IPA，供 Windows 上用 Sideloadly 签名安装。
+# 所有分支和 PR 都跑 DockKitCore 检查；只有 main 和手动触发才构建 IPA。
 on:
   push:
-    branches: [ main ]
+  pull_request:
   workflow_dispatch:
 
 jobs:
+  core-checks:
+    runs-on: macos-15
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Select newest Xcode
+        run: |
+          LATEST_XCODE=$(ls -d /Applications/Xcode*.app 2>/dev/null | sort -V | tail -n 1)
+          if [ -n "$LATEST_XCODE" ]; then
+            sudo xcode-select -s "$LATEST_XCODE/Contents/Developer"
+          fi
+          swift --version
+
+      # 任何检查失败都会以非零状态退出，让这个 job 失败。
+      - name: Run DockKitCore checks
+        run: swift run --package-path DockKitCore MotorControllerChecks
+
   build-ipa:
+    needs: core-checks
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
     runs-on: macos-15
     timeout-minutes: 60
 
@@ -49,10 +72,6 @@ jobs:
             test -d "PitchLensDockKit/Models/$m.mlpackage" || { echo "Missing model: $m"; exit 1; }
           done
           du -sh PitchLensDockKit/Models/*
-
-      - name: Run DockKitCore checks
-        continue-on-error: true
-        run: swift run --package-path DockKitCore MotorControllerChecks
 
       - name: Build unsigned Release app for iOS
         run: |

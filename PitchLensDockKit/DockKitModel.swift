@@ -3,6 +3,9 @@ import AVFoundation
 import DockKit
 import Foundation
 import UIKit
+import os
+
+private let eventLogger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "PitchLens", category: "Events")
 
 @MainActor
 final class DockKitModel: ObservableObject {
@@ -1432,9 +1435,7 @@ final class DockKitModel: ObservableObject {
     }
 
     private func appendLog(_ message: String) {
-        #if DEBUG
-        print("[PitchLens] \(message)")
-        #endif
+        eventLogger.info("\(message, privacy: .public)")
         recordingWriter?.append("event", at: ProcessInfo.processInfo.systemUptime, value: message)
         journal.write(message)
         logs.append(LogEntry(message: message))

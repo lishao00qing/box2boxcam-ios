@@ -8,7 +8,7 @@ https://github.com/user-attachments/assets/063bcb82-53c0-44c3-a6fe-a5bb95799286
 
 ![A real night match filmed with nobody behind the camera](https://github.com/Thibault-GILLARD/box2boxcam-football-vision/raw/main/docs/assets/demo_real_match.gif)
 
-**Status: in development.** It has filmed real matches, but it is a working prototype, not a finished app. The interface is in French for now. Tested on an iPhone 17 with a DJI Osmo Mobile 8P.
+**Status: in development.** It has filmed real matches, but it is a working prototype, not a finished app. The interface and logs are in Simplified Chinese. Tested on an iPhone 17 with a DJI Osmo Mobile 8P.
 
 ## How it works
 

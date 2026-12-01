@@ -2,6 +2,9 @@ import AVFoundation
 import Combine
 import CoreMotion
 import Foundation
+import os
+
+private let cameraLogger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "PitchLens", category: "Camera")
 
 enum CameraFacing: String, CaseIterable, Identifiable, Sendable {
     case back, front
@@ -384,9 +387,7 @@ final class CameraController: ObservableObject {
 
     private func resetDetector(enabled: Bool) {
         let shouldEnable = enabled && wantsRunning && isRunning && !isSwitchingCamera
-        #if DEBUG
-        print("[PitchLens] Analyse \(shouldEnable ? "active" : "arrêtée") · rotation \(rotationAngle)° · zoom en cours \(isZooming)")
-        #endif
+        cameraLogger.debug("分析\(shouldEnable ? "已开启" : "已停止", privacy: .public) · 旋转 \(self.rotationAngle, privacy: .public)° · 正在变焦 \(self.isZooming, privacy: .public)")
         detectionGeneration = UUID()
         minimumDetectionTimestamp = shouldEnable ? ProcessInfo.processInfo.systemUptime : .infinity
         lastDeliveredDetectionTimestamp = -Double.infinity

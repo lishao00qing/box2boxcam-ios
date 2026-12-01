@@ -158,7 +158,7 @@ final class MotorControllerTests {
         await controller.waitUntilIdle()
         try expectEqual(controller.status, .failed)
         try expectEqual(transport.calls.last, .velocity(.zero))
-        try expectTrue(logs.contains { $0.contains("ÉCHEC") })
+        try expectTrue(logs.contains { $0.contains("失败") })
         try expectFalse(controller.pulse(MotorVelocity(yaw: 0.1), duration: .milliseconds(100)))
         controller.stop()
         await controller.waitUntilIdle()
